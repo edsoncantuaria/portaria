@@ -457,6 +457,13 @@ private fun GuestRow(item: GuestListItem, onClick: () -> Unit) {
         item.entered -> stringResource(R.string.list_state_entered)
         else -> stringResource(R.string.list_state_absent)
     }
+    // O texto usa tons de leitura; a faixa lateral (stripe) é decorativa e pode ser mais fraca.
+    val stateColor = when {
+        item.guest.canceled -> c.invalidText
+        item.duplicateLate -> c.warning
+        item.entered -> c.valid
+        else -> c.secondary
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -473,7 +480,7 @@ private fun GuestRow(item: GuestListItem, onClick: () -> Unit) {
             Text("${item.guest.ticketId} · ${item.guest.type.name}", style = MaterialTheme.typography.labelSmall, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
-        Text(stateLabel, style = MaterialTheme.typography.labelSmall, color = stripe, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(stateLabel, style = MaterialTheme.typography.labelSmall, color = stateColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

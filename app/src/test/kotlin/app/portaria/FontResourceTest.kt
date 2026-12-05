@@ -14,6 +14,18 @@ class FontResourceTest {
     }
 
     @Test
+    fun bundledFontsAreRealTrueTypeFiles() {
+        val dir = File(projectRoot(), "app/src/main/res/font")
+        val fonts = dir.listFiles { f -> f.extension == "ttf" }.orEmpty()
+        assertTrue("no fonts found", fonts.isNotEmpty())
+        fonts.forEach { font ->
+            val head = font.inputStream().use { it.readNBytes(4) }
+            val isTrueType = head.contentEquals(byteArrayOf(0, 1, 0, 0)) || String(head, Charsets.ISO_8859_1) in setOf("true", "OTTO")
+            assertTrue("${font.name} is not a TrueType/OpenType file (got an HTML error page?)", isTrueType)
+        }
+    }
+
+    @Test
     fun barlowCondensedBoldIsBundled() {
         assertTrue(File(projectRoot(), "app/src/main/res/font/barlow_condensed_bold.ttf").exists())
     }

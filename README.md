@@ -1,33 +1,27 @@
 # Portaria
 
-Aplicativo Android nativo (Kotlin + Jetpack Compose) para controle de entrada em eventos. A portaria lê o QR do ingresso e o app decide na hora, mesmo sem internet, se a entrada é válida, já usada ou inválida. As leituras ficam em fila local e podem ser sincronizadas quando a rede voltar.
+Native Android app (Kotlin + Jetpack Compose) for event entry control. The gate scans a ticket QR code and the app decides on the spot, even offline, whether entry is valid, already used, or invalid. Scans are stored locally and can be synced when network returns.
 
-Estado: MVP de demonstração. Não é produto pronto para evento real.
+Status: demo MVP. Not ready for real events.
 
-## O que funciona
+## What works
 
-- Validação offline de ingresso por QR assinado (`PTR1`) com HMAC-SHA256 truncado (80 bits) e comparação em tempo constante.
-- Decisão de leitura: VÁLIDO, JÁ USADO (mostra primeira leitura/portaria) ou INVÁLIDO (motivo).
-- Debounce de 3 segundos para o mesmo QR (sem gerar tentativa).
-- Fila local (Room) de eventos imutáveis para sincronização idempotente.
-- Resolução de conflito offline entre duas portarias: menor timestamp vence; desempate por id da portaria; a leitura perdedora vira `DUPLICADA_TARDIA` (preservada em auditoria).
-- Lista do dia com busca sem acento/caixa, check-in manual com motivo, desfazer entrada com PIN de supervisor, contadores e exportação CSV.
-- Fonte remota simulada no app (latência/falha injetáveis) e servidor de demonstração opcional em `tools/`.
-- Tema próprio (escuro padrão, claro opcional), fontes embutidas, strings pt-BR e en.
+- Offline QR ticket validation (`PTR1`) with HMAC-SHA256 truncated to 80 bits and constant-time comparison.
+- Scan decisions: VALID, ALREADY USED (shows first scan/gate), or INVALID (reason).
+- 3-second debounce for the same QR (no attempt recorded).
+- Local queue (Room) of immutable events for idempotent sync.
+- Offline conflict resolution between two gates: lowest timestamp wins; gate id tie-break; loser becomes `DUPLICATE_LATE` (kept in audit).
+- Day list with accent/case-insensitive search, manual check-in with reason, undo with supervisor PIN, counters, and CSV export.
+- Simulated remote source in the app (injectable latency/failure) and optional demo server in `tools/`.
+- Custom theme (dark default, optional light), embedded fonts, pt-BR and en strings.
 
-## O que não é
+## What it is not
 
-- Não integra com bilheteria real, pagamento ou emissão de ingresso para venda.
-- Não usa evento real, dado real ou chave real.
-- Não depende de Play Services para leitura de QR (ML Kit bundled).
+- No real ticketing/payment integration.
+- No real event data or real keys.
+- No Play Services required for QR scanning (bundled ML Kit).
 
-## Requisitos
-
-- Java 17
-- Android SDK com plataforma 36 e build-tools 36.0.0
-- Node 24+ (apenas para as ferramentas de demonstração em `tools/`)
-
-## Como gerar ingressos de demonstração
+## Demo tickets
 
 ```bash
 cd tools
@@ -35,74 +29,22 @@ npm install
 npm run generate
 ```
 
-Saída em `tools/out/` (gitignored):
-- `demo-event.json`: evento fictício com 240 convidados e chave de demonstração local.
-- `demo-event-public.json`: manifesto sem chave.
-- `tickets.html`: página para imprimir/mostrar na tela com os QRs.
+Output in `tools/out/` (gitignored): `demo-event.json`, `demo-event-public.json`, `tickets.html`.
 
-O QR usa a mesma codificação do app (`PTR1.<eventoId>.<ingressoId>.<tipo>.<assinatura>`, assinatura Base32 URL-safe sem padding).
+Demo PIN: `2468`. Supervisor PIN: `1357` (demo only).
 
-## Como testar a leitura sem aparelho
-
-1. Gere os ingressos (`npm run generate`).
-2. Abra `tools/out/tickets.html` no navegador.
-3. Rode o app em um aparelho ou emulador Android e faça login com o PIN de demonstração `2468`, operador e portaria.
-4. Aponte a câmera para um QR da página.
-
-Sem aparelho/emulador neste ambiente, a validação foi feita por testes JVM do domínio e pelo teste de compatibilidade cruzada do vetor fixo (Kotlin + Node).
-
-Servidor de sincronização de demonstração (opcional, duas portarias):
-
-```bash
-cd tools
-npm run serve
-# http://localhost:8787/health
-```
-
-## Testes
-
-Domínio (JVM):
+## Tests
 
 ```bash
 systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ./gradlew --no-daemon :domain:test
-```
-
-Ferramentas (Node):
-
-```bash
-cd tools
-npm test
-```
-
-App (JVM, sem emulador):
-
-```bash
+cd tools && npm test
 systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ./gradlew --no-daemon :app:testDebugUnitTest
-```
-
-Lint:
-
-```bash
 systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ./gradlew --no-daemon :app:lintDebug
-```
-
-APK debug:
-
-```bash
 systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ./gradlew --no-daemon :app:assembleDebug
 ```
 
-## Estrutura
+## Known limitations
 
-- `domain/`: regras puras Kotlin (codec, validação, leitura, debounce, sync, CSV).
-- `app/`: app Android (Compose, Room, DataStore, CameraX, ML Kit).
-- `tools/`: gerador de ingressos, HTML de QRs e servidor de sync de demonstração.
-- `docs/`: especificação, revisão e progresso.
-- `design/`: sistema visual.
-
-## Limitações conhecidas
-
-- Não testado em câmera real, aparelho físico ou emulador neste ambiente.
-- Desempenho de leitura de QR em câmera real não medido.
-- Paparazzi foi avaliado, mas as capturas JVM não foram geradas neste ambiente por incompatibilidade do layoutlib/Paparazzi 1.3.5 com a combinação usada (ver `docs/revisao.md`).
-- O servidor de sync em `tools/` é apenas demonstração em memória.
+- Not tested on real camera, physical device, or emulator in this environment.
+- QR scan performance not measured on real camera.
+- Paparazzi screenshots were attempted but not generated in this environment due to a Paparazzi 1.3.5/layoutlib incompatibility with the used setup (see `docs/revisao.md`).
