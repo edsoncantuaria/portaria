@@ -38,6 +38,7 @@ data class GuestListItem(
     val lastEntryTime: String? = null,
 )
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MainViewModel(private val repo: AppGateway) : ViewModel() {
 
     val settings: StateFlow<SessionSettings> = repo.settingsFlow

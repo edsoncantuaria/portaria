@@ -22,5 +22,5 @@
 
 ## Open
 
-- `ui/Screens.kt` (794 lines) should be split by screen (scan, result, list, detail, sync, settings).
+- `ui/Screens.kt` (794 lines) was split into one file per screen (largest: `ScanScreen.kt`, 226 lines).
 - Not tested on a physical camera or an emulator; screenshots in `docs/screenshots` predate the label color fix and should be regenerated.
