@@ -12,11 +12,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -141,7 +144,7 @@ private fun ScanScreenContent(
     var showManual by rememberSaveable { mutableStateOf(false) }
     var manualQr by rememberSaveable { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.asphalt).verticalScroll(rememberScrollState())) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -149,10 +152,10 @@ private fun ScanScreenContent(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(eventName.uppercase(), style = MaterialTheme.typography.titleLarge, color = c.bone, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.scan_counter, entered, total), style = MaterialTheme.typography.headlineLarge, color = c.bone)
+                Text(stringResource(R.string.scan_counter, entered, total), style = MaterialTheme.typography.headlineLarge, color = c.bone, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             TextButton(onClick = onOpenSettings, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.nav_settings).uppercase(), color = c.secondary, style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.nav_settings).uppercase(), color = c.secondary, style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
         Row(modifier = Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -163,7 +166,7 @@ private fun ScanScreenContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .height(320.dp)
                 .padding(16.dp)
                 .border(2.dp, c.hairline, RectangleShape)
                 .background(c.slate),
@@ -254,10 +257,10 @@ private fun CameraPermissionBlock(onRequest: () -> Unit) {
 fun ResultOverlay(decision: ScanDecision, onDismiss: () -> Unit) {
     val c = PortariaTheme.colors
     val context = LocalContext.current
-    val (labelRes, color, cdRes) = when (decision.outcome) {
-        ReadOutcome.VALID -> Triple(R.string.result_valid, c.valid, R.string.cd_result_valid)
-        ReadOutcome.ALREADY_USED -> Triple(R.string.result_already_used, c.warning, R.string.cd_result_already_used)
-        ReadOutcome.INVALID -> Triple(R.string.result_invalid, c.invalid, R.string.cd_result_invalid)
+    val (labelRes, color, iconColor) = when (decision.outcome) {
+        ReadOutcome.VALID -> Triple(R.string.result_valid, c.valid, c.validOnFilled)
+        ReadOutcome.ALREADY_USED -> Triple(R.string.result_already_used, c.warning, c.asphalt)
+        ReadOutcome.INVALID -> Triple(R.string.result_invalid, c.invalid, c.asphalt)
     }
     val reasonText = when (decision.reason) {
         ValidationReason.FORMATO_INVALIDO -> stringResource(R.string.result_reason_format)
@@ -274,17 +277,17 @@ fun ResultOverlay(decision: ScanDecision, onDismiss: () -> Unit) {
         vibrateForResult(context, decision.outcome)
     }
 
-    val guestName = decision.guestName ?: ""
-    val ticketTypeName = decision.ticketType?.name ?: ""
-    val ticketId = decision.ticketId ?: ""
+    val guestName = decision.guestName.orEmpty()
+    val ticketTypeName = decision.ticketType?.name.orEmpty()
+    val ticketId = decision.ticketId.orEmpty()
     val a11y = when (decision.outcome) {
         ReadOutcome.VALID -> stringResource(R.string.a11y_valid, guestName, ticketTypeName)
         ReadOutcome.ALREADY_USED -> stringResource(
             R.string.a11y_already_used,
             guestName,
             ticketTypeName,
-            formatTime(decision.firstReadAt),
-            decision.firstReadGate ?: "",
+            formatTimeHm(decision.firstReadAt),
+            decision.firstReadGate.orEmpty(),
         )
         ReadOutcome.INVALID -> stringResource(R.string.a11y_invalid, reasonText)
     }
@@ -296,23 +299,36 @@ fun ResultOverlay(decision: ScanDecision, onDismiss: () -> Unit) {
             .clickable(onClick = onDismiss)
             .semantics { contentDescription = a11y },
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
             Box(
-                modifier = Modifier.fillMaxWidth().background(color).padding(horizontal = 20.dp, vertical = 24.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(color)
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
             ) {
-                Text(
-                    text = stringResource(labelRes),
-                    style = MaterialTheme.typography.displayLarge,
-                    color = if (decision.outcome == ReadOutcome.VALID) c.validOnFilled else c.asphalt,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    when (decision.outcome) {
+                        ReadOutcome.VALID -> ResultIconValid(color = iconColor)
+                        ReadOutcome.ALREADY_USED -> ResultIconAlreadyUsed(color = iconColor)
+                        ReadOutcome.INVALID -> ResultIconInvalid(color = iconColor)
+                    }
+                    StatusHeadline(
+                        text = stringResource(labelRes),
+                        color = iconColor,
+                    )
+                }
             }
             Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
                 if (guestName.isNotBlank()) {
                     Text(guestName, style = MaterialTheme.typography.headlineMedium, color = c.bone)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(12.dp))
                 }
                 if (ticketTypeName.isNotBlank()) {
-                    Text(ticketTypeName, style = MaterialTheme.typography.labelLarge, color = c.secondary)
+                    TicketTypeChip(text = ticketTypeName, color = c.secondary)
                     Spacer(Modifier.height(12.dp))
                 }
                 if (ticketId.isNotBlank()) {
@@ -321,7 +337,7 @@ fun ResultOverlay(decision: ScanDecision, onDismiss: () -> Unit) {
                 }
                 if (decision.outcome == ReadOutcome.ALREADY_USED && decision.firstReadAt != null) {
                     Text(
-                        stringResource(R.string.result_first_read, formatTime(decision.firstReadAt), decision.firstReadGate ?: ""),
+                        stringResource(R.string.result_first_read, formatTimeHm(decision.firstReadAt), decision.firstReadGate.orEmpty()),
                         style = MaterialTheme.typography.bodyLarge,
                         color = c.warning,
                     )
@@ -331,8 +347,9 @@ fun ResultOverlay(decision: ScanDecision, onDismiss: () -> Unit) {
                     Text(reasonText, style = MaterialTheme.typography.bodyLarge, color = c.invalidText)
                     Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.height(24.dp))
                 Text(stringResource(R.string.result_tap_to_close), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+                Spacer(Modifier.height(24.dp))
             }
         }
     }
@@ -359,17 +376,37 @@ fun ListScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_back).uppercase(), color = c.secondary, style = MaterialTheme.typography.labelMedium)
             }
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.list_title), style = MaterialTheme.typography.headlineMedium, color = c.bone)
+            Text(
+                text = stringResource(R.string.list_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = c.bone,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "${filtered.size}/${items.size}",
+                style = MaterialTheme.typography.labelLarge,
+                color = c.secondary,
+                maxLines = 1,
+            )
         }
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             PortariaTextField(value = query, onValueChange = { query = it }, label = stringResource(R.string.list_search_hint))
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 FilterChipLabel(stringResource(R.string.list_filter_all), filter == "ALL") { filter = "ALL" }
                 FilterChipLabel(stringResource(R.string.list_filter_entered), filter == "ENTERED") { filter = "ENTERED" }
                 FilterChipLabel(stringResource(R.string.list_filter_absent), filter == "ABSENT") { filter = "ABSENT" }
@@ -424,17 +461,19 @@ private fun GuestRow(item: GuestListItem, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
+            .height(IntrinsicSize.Min)
             .clickable(onClick = onClick)
             .padding(end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(4.dp).height(64.dp).background(stripe))
+        Box(Modifier.width(4.dp).fillMaxHeight().background(stripe))
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(item.guest.name, style = MaterialTheme.typography.bodyLarge, color = c.bone, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${item.guest.ticketId} · ${item.guest.type.name}", style = MaterialTheme.typography.labelSmall, color = c.secondary)
+            Text("${item.guest.ticketId} · ${item.guest.type.name}", style = MaterialTheme.typography.labelSmall, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(stateLabel, style = MaterialTheme.typography.labelSmall, color = stripe)
+        Spacer(Modifier.width(8.dp))
+        Text(stateLabel, style = MaterialTheme.typography.labelSmall, color = stripe, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -456,12 +495,19 @@ fun DetailScreen(
     var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().background(c.asphalt).verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_back).uppercase(), color = c.secondary, style = MaterialTheme.typography.labelMedium)
             }
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.detail_title), style = MaterialTheme.typography.headlineMedium, color = c.bone)
+            Text(
+                stringResource(R.string.detail_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = c.bone,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(Modifier.height(16.dp))
         if (item == null) {
@@ -578,13 +624,20 @@ fun SyncScreen(
     onSyncNow: () -> Unit,
 ) {
     val c = PortariaTheme.colors
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = Modifier.fillMaxSize().background(c.asphalt).verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_back).uppercase(), color = c.secondary, style = MaterialTheme.typography.labelMedium)
             }
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.sync_title), style = MaterialTheme.typography.headlineMedium, color = c.bone)
+            Text(
+                stringResource(R.string.sync_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = c.bone,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(Modifier.height(20.dp))
         DetailLine(stringResource(R.string.sync_pending), pending.toString())
@@ -614,13 +667,20 @@ fun SettingsScreen(
     onLargeFont: (Boolean) -> Unit,
 ) {
     val c = PortariaTheme.colors
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = Modifier.fillMaxSize().background(c.asphalt).verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_back).uppercase(), color = c.secondary, style = MaterialTheme.typography.labelMedium)
             }
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium, color = c.bone)
+            Text(
+                stringResource(R.string.settings_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = c.bone,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(Modifier.height(20.dp))
         SettingToggle(stringResource(R.string.settings_sound), sound, onSound)
@@ -660,6 +720,12 @@ private fun SettingToggle(label: String, checked: Boolean, onChange: (Boolean) -
 fun formatTime(instant: Instant?): String {
     if (instant == null) return ""
     val fmt = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault())
+    return fmt.format(instant)
+}
+
+fun formatTimeHm(instant: Instant?): String {
+    if (instant == null) return ""
+    val fmt = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
     return fmt.format(instant)
 }
 

@@ -49,6 +49,7 @@ class I18nTest {
         val stringLiteral = Regex("\"[^\"]{2,}\"")
         val allowed = setOf(
             "HH:mm:ss",
+            "HH:mm",
             "operador",
             "GATE-A",
             "EVT-DEMO-2026",
