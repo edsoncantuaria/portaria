@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomBytes } from 'node:crypto';
 import QRCode from 'qrcode';
-import { encodeToken } from './codec.mjs';
+import { encodeToken, deriveDemoKey } from './codec.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(__dirname, '../out');
@@ -44,8 +43,9 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   const eventId = 'EVT-DEMO-2026';
   const eventName = 'Encontro Demo Portaria 2026';
-  // Fictional key generated at runtime; written only to gitignored out/ for local demo.
-  const key = randomBytes(32);
+  // Fictional demo key derived from demo PIN; written only to gitignored out/ for local demo.
+  const demoPin = '2468';
+  const key = deriveDemoKey(demoPin);
   const keyBase64 = key.toString('base64');
   const guests = makeGuests(240);
 

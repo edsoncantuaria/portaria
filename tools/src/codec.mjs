@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, createHash } from 'node:crypto';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const DECODE_TABLE = new Map();
@@ -82,3 +82,9 @@ export function verify(eventId, ticketId, type, keyBytes, signatureBytes) {
   for (let i = 0; i < expected.length; i++) diff |= expected[i] ^ signatureBytes[i];
   return diff === 0;
 }
+
+export function deriveDemoKey(pin) {
+  // Demo-only derivation. Not a real secret.
+  return createHash('sha256').update(`portaria-demo-salt-v1:${String(pin)}`, 'utf8').digest();
+}
+

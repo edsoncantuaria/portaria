@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- rectangular stamp background -->
+    <path
+        android:fillColor="#0D0E11"
+        android:pathData="M24,24h60v60h-60z" />
+    <!-- outer border -->
+    <path
+        android:fillColor="#F4F1EA"
+        android:pathData="M24,24h60v2h-60z M24,82h60v2h-60z M24,24h2v60h-2z M82,24h2v60h-2z" />
+    <!-- stylized QR blocks -->
+    <path android:fillColor="#F4F1EA" android:pathData="M32,32h10v10h-10z M34,34h6v6h-6z M35,35h4v4h-4z" />
+    <path android:fillColor="#F4F1EA" android:pathData="M50,32h10v10h-10z M52,34h6v6h-6z M53,35h4v4h-4z" />
+    <path android:fillColor="#F4F1EA" android:pathData="M32,50h10v10h-10z M34,52h6v6h-6z M35,53h4v4h-4z" />
+    <path android:fillColor="#F4F1EA" android:pathData="M46,46h4v4h-4z M52,52h4v4h-4z M46,56h4v4h-4z M56,46h4v4h-4z M60,56h4v4h-4z" />
+    <!-- check mark -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M56,66l6,6 14,-14 3,3 -17,17 -9,-9z" />
+</vector>

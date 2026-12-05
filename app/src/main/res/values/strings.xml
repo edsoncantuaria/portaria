@@ -1,0 +1,147 @@
+<resources>
+    <string name="app_name">Portaria</string>
+
+    <!-- Login -->
+    <string name="login_title">PORTARIA</string>
+    <string name="login_subtitle">Controle de entrada offline</string>
+    <string name="login_pin_label">PIN da equipe</string>
+    <string name="login_button">ENTRAR</string>
+    <string name="login_error_invalid">PIN inválido</string>
+    <string name="login_error_required">Informe o PIN</string>
+
+    <!-- Event/Gate selection -->
+    <string name="select_title">EVENTO E PORTARIA</string>
+    <string name="select_event_label">Evento</string>
+    <string name="select_gate_label">Portaria</string>
+    <string name="select_operator_label">Operador</string>
+    <string name="select_operator_hint">Seu nome</string>
+    <string name="select_continue">CONTINUAR</string>
+    <string name="select_error_operator">Informe o nome do operador</string>
+
+    <!-- Scan -->
+    <string name="scan_title">LEITURA</string>
+    <string name="scan_counter">%1$d DE %2$d</string>
+    <string name="scan_sync_synced">SINCRONIZADO</string>
+    <string name="scan_sync_offline">OFFLINE · %1$d PENDENTES</string>
+    <string name="scan_sync_pending">SINCRONIZANDO</string>
+    <string name="scan_button_search">BUSCAR CONVIDADO</string>
+    <string name="scan_button_flash_on">LIGAR LANTERNA</string>
+    <string name="scan_button_flash_off">DESLIGAR LANTERNA</string>
+    <string name="scan_camera_permission_title">CÂMERA NECESSÁRIA</string>
+    <string name="scan_camera_permission_body">A leitura de QR usa a câmera. Permita o acesso à câmera para continuar.</string>
+    <string name="scan_camera_permission_button">PERMITIR CÂMERA</string>
+    <string name="scan_camera_error_title">CÂMERA INDISPONÍVEL</string>
+    <string name="scan_camera_error_body">Não foi possível abrir a câmera. Verifique a permissão ou use a busca manual.</string>
+    <string name="scan_camera_error_retry">TENTAR NOVAMENTE</string>
+    <string name="scan_manual_search_hint">Buscar por nome ou e-mail</string>
+
+    <!-- Result -->
+    <string name="result_valid">ENTRADA LIBERADA</string>
+    <string name="result_already_used">JÁ USADO</string>
+    <string name="result_invalid">INVÁLIDO</string>
+    <string name="result_first_read">LIDO ÀS %1$s · %2$s</string>
+    <string name="result_tap_to_close">Toque para fechar</string>
+    <string name="result_reason_format">Formato do QR inválido</string>
+    <string name="result_reason_signature">Assinatura inválida</string>
+    <string name="result_reason_wrong_event">Ingresso de outro evento</string>
+    <string name="result_reason_unknown_type">Tipo de ingresso desconhecido</string>
+    <string name="result_reason_canceled">Ingresso cancelado</string>
+    <string name="result_reason_window">Fora da janela do evento</string>
+    <string name="result_reason_already_used">Ingresso já utilizado</string>
+
+    <!-- List -->
+    <string name="list_title">LISTA DO DIA</string>
+    <string name="list_search_hint">Buscar por nome ou e-mail</string>
+    <string name="list_filter_all">TODOS</string>
+    <string name="list_filter_entered">ENTRARAM</string>
+    <string name="list_filter_absent">AUSENTES</string>
+    <string name="list_filter_duplicate">DUPLICADOS</string>
+    <string name="list_empty">Nenhum convidado encontrado</string>
+    <string name="list_state_entered">ENTROU</string>
+    <string name="list_state_absent">NÃO ENTROU</string>
+    <string name="list_state_duplicate">DUPLICADA TARDIA</string>
+    <string name="list_state_canceled">CANCELADO</string>
+
+    <!-- Detail -->
+    <string name="detail_title">CONVIDADO</string>
+    <string name="detail_ticket">Ingresso</string>
+    <string name="detail_type">Tipo</string>
+    <string name="detail_email">E-mail</string>
+    <string name="detail_status">Estado</string>
+    <string name="detail_history">Histórico</string>
+    <string name="detail_manual_checkin">CHECK-IN MANUAL</string>
+    <string name="detail_undo">DESFAZER ENTRADA</string>
+    <string name="detail_no_history">Sem registros</string>
+
+    <!-- Manual / Undo dialogs -->
+    <string name="manual_title">CHECK-IN MANUAL</string>
+    <string name="manual_reason_label">Motivo (obrigatório)</string>
+    <string name="manual_confirm">CONFIRMAR ENTRADA</string>
+    <string name="manual_cancel">CANCELAR</string>
+    <string name="manual_error_reason">Informe o motivo</string>
+    <string name="undo_title">DESFAZER ENTRADA</string>
+    <string name="undo_reason_label">Motivo (obrigatório)</string>
+    <string name="undo_pin_label">PIN do supervisor</string>
+    <string name="undo_confirm">CONFIRMAR DESFAZER</string>
+    <string name="undo_cancel">CANCELAR</string>
+    <string name="undo_error_reason">Informe o motivo</string>
+    <string name="undo_error_pin">PIN do supervisor inválido</string>
+    <string name="undo_error_not_entered">Este ingresso não está marcado como entrou</string>
+
+    <!-- Sync -->
+    <string name="sync_title">SINCRONIZAÇÃO</string>
+    <string name="sync_pending">Pendentes</string>
+    <string name="sync_last">Última sincronização</string>
+    <string name="sync_never">Nunca</string>
+    <string name="sync_force">FORÇAR SINCRONIZAÇÃO</string>
+    <string name="sync_clock_skew">Relógio do aparelho parece adiantado/atrasado: %1$s</string>
+    <string name="sync_error">Erro: %1$s</string>
+    <string name="sync_ok">Sincronização concluída</string>
+    <string name="sync_idle">Aguardando</string>
+
+    <!-- Settings -->
+    <string name="settings_title">AJUSTES</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_pt">Português (Brasil)</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_sound">Som</string>
+    <string name="settings_vibration">Vibração</string>
+    <string name="settings_large_font">Fonte grande</string>
+    <string name="settings_supervisor">Supervisor</string>
+    <string name="settings_supervisor_pin">PIN do supervisor</string>
+    <string name="settings_about">Sobre</string>
+    <string name="settings_version">Versão %1$s</string>
+
+    <!-- Navigation / common -->
+    <string name="nav_scan">Leitura</string>
+    <string name="nav_list">Lista</string>
+    <string name="nav_sync">Sync</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_export_csv">EXPORTAR CSV</string>
+    <string name="action_share">Compartilhar</string>
+    <string name="action_retry">Tentar novamente</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_scan_frame">Moldura de leitura de QR</string>
+    <string name="cd_result_valid">Entrada liberada</string>
+    <string name="cd_result_already_used">Ingresso já usado</string>
+    <string name="cd_result_invalid">Ingresso inválido</string>
+    <string name="cd_flash">Lanterna</string>
+    <string name="cd_search">Buscar convidado</string>
+    <string name="cd_sync_status">Estado da sincronização</string>
+    <string name="cd_back">Voltar</string>
+    <string name="cd_settings">Ajustes</string>
+
+    <!-- Accessibility announcements -->
+    <string name="a11y_valid">Entrada liberada. %1$s. %2$s.</string>
+    <string name="a11y_already_used">Ingresso já usado. %1$s. %2$s. Lido às %3$s na %4$s.</string>
+    <string name="a11y_invalid">Ingresso inválido. %1$s.</string>
+
+    <string name="toggle_on">LIGADO</string>
+    <string name="toggle_off">DESLIGADO</string>
+    <!-- CSV / share -->
+    <string name="csv_share_title">Exportar lista</string>
+    <string name="csv_file_name">portaria-lista.csv</string>
+</resources>
