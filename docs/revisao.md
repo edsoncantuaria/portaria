@@ -80,6 +80,29 @@ Observações das capturas:
 - Idiomas: pt-BR (`pt-rBR`) e EN (`en`). Temas: escuro e claro. Escala de fonte: 100% e 150%. Dispositivo: 360x800dp.
 - Arquivos em `docs/screenshots/` (72 PNGs, nomes claros). Lista completa em `docs/progresso.md`.
 
+## Diagnóstico de layout quebrado (2026-12-05, rodada de correção)
+
+### Evidência (PNGs gerados antes da correção)
+- Arquivos inspecionados: `result_already_used_pt-br_dark_100.png`, `list_pt-br_dark_100.png`, `login_pt-br_dark_100.png`, `scan_pt-br_dark_100.png`.
+- Dimensão real dos PNGs: **360 x 800 px**, RGBA (confirmado com Pillow).
+- Config do Paparazzi (`ScreenshotTest.kt`): `DeviceConfig.PIXEL_5.copy(screenWidth = 360, screenHeight = 800, softButtons = false)`, sem ajustar densidade/xdpi/ydpi.
+- Densidade efetiva herdada do Pixel 5: 440 dpi (fator 2.75). Portanto o espaço de layout era **~131dp x 291dp** (360/2.75 x 800/2.75), não 360x800dp.
+- Causa raiz das capturas quebradas: tamanho em px foi fixado em 360x800 mas a densidade permaneceu 2.75, comprimindo o layout para ~131dp de largura. Isso explica "JÁ USADO" virando "JÁ/US/AD" (quebra por falta de largura) e "LISTA DO DIA" virando coluna vertical de letras ao lado de "VOLTAR".
+
+### Causas reais na UI (código)
+- `ResultOverlay` (`ui/Screens.kt`): palavra de status em `displayLarge` fixo (72sp) sem autosize; quando a largura não comporta uma palavra (ou com fontScale 150%), o Compose quebra no meio da palavra. Sem ícone vetorial. Sem chip retangular de tipo. Sem `verticalScroll` (corta em 150%). O formato de hora usava `HH:mm:ss`.
+- `ListScreen`: barra de topo sem `weight`/`maxLines`/ellipsis no título e sem contador; "VOLTAR" + título grande estourava a largura. Chips de filtro em `Row` sem scroll podiam estourar. Faixa vertical da linha com altura fixa (`height(64.dp)`) em vez de acompanhar a altura da linha.
+- `ScanScreen`: linha do topo com título/contador e botão "AJUSTES" sem proteção de largura; o bloco de botões sem scroll.
+- `DetailScreen`, `SyncScreen`, `SettingsScreen`: barras de topo sem `weight`/ellipsis; `SyncScreen` e `SettingsScreen` sem `verticalScroll`.
+- `ScreenshotTest`: config de device incorreta (densidade 440dpi). Render também recriava config com o mesmo erro.
+
+### Correção aplicada
+- `ScreenshotTest`: config `360x800px @ 160dpi (Density.MEDIUM, fator 1.0)` = 360x800dp reais; aplicado no rule e no `render()`.
+- `ResultOverlay`: autosize por `TextMeasurer` (StepBased manual) para caber em no máximo 2 linhas, sem quebra no meio de palavra; ícone vetorial (check/relógio/X) desenhado em Canvas; chip retangular de tipo; hora `HH:mm`; `verticalScroll`; conteúdo semântico preservado.
+- `ListScreen`: topo com voltar + título (`weight`, `maxLines=1`, ellipsis) + contador; chips em `Row` rolável; faixa vertical `fillMaxHeight()`; alvo mínimo mantido.
+- Topos de `Detail/Sync/Settings` com `weight`+ellipsis; `Sync/Settings` com `verticalScroll`; `Scan` com scroll no rodapé e proteção de largura no topo.
+- Testes de layout (Robolectric + Compose UI test) adicionados para falhar no estado quebrado e passar após correção.
+
 ## Notas
 
 - O APK debug ficou em ~24 MiB (25.198.015 bytes) após `ndk.abiFilters` (arm64-v8a, armeabi-v7a) e `androidResources.localeFilters` (en, pt-rBR, pt). Antes: ~37 MiB.
