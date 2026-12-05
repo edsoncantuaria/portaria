@@ -5,6 +5,7 @@ import app.portaria.domain.CounterCalculator
 import app.portaria.domain.CsvExport
 import app.portaria.domain.EntryStateResolver
 import app.portaria.domain.EventConfig
+import app.portaria.domain.EventCounters
 import app.portaria.domain.Guest
 import app.portaria.domain.IdGenerator
 import app.portaria.domain.ManualActionResult
@@ -24,10 +25,10 @@ class PortariaRepository(
     private val db: PortariaDatabase,
     private val remote: SimulatedRemote,
     val settings: SettingsStore,
-) {
+    private val clock: Clock = Clock { Instant.now() },
+) : AppGateway {
     private val guestDao = db.guestDao()
     private val recordDao = db.scanRecordDao()
-    private val clock = Clock { Instant.now() }
     private val ids = IdGenerator { UUID.randomUUID().toString() }
     private val scanService = ScanService(clock = clock, idGenerator = ids)
     private val manualActions = ManualActions(clock = clock, idGenerator = ids)
@@ -39,7 +40,7 @@ class PortariaRepository(
     fun hasKey(): Boolean = eventKey != null
     fun currentConfig(): EventConfig? = eventConfig
 
-    suspend fun login(pin: String): DemoLoginResult {
+    override suspend fun login(pin: String): DemoLoginResult {
         val result = remote.login(pin)
         if (result is DemoLoginResult.Success) {
             eventKey = result.eventKey
@@ -51,24 +52,26 @@ class PortariaRepository(
         return result
     }
 
-    fun observeGuests(eventId: String): Flow<List<Guest>> =
+    override val settingsFlow: Flow<SessionSettings> = settings.flow
+
+    override fun observeGuests(eventId: String): Flow<List<Guest>> =
         guestDao.observeByEvent(eventId).map { list -> list.map { it.toDomain() } }
 
-    fun observeRecords(eventId: String): Flow<List<ScanRecord>> =
+    override fun observeRecords(eventId: String): Flow<List<ScanRecord>> =
         recordDao.observeByEvent(eventId).map { list -> list.map { it.toDomain() } }
 
     fun observeRecordsByTicket(ticketId: String): Flow<List<ScanRecord>> =
         recordDao.observeByTicket(ticketId).map { list -> list.map { it.toDomain() } }
 
-    fun observePendingCount(): Flow<Int> = recordDao.observePendingCount()
+    override fun observePendingCount(): Flow<Int> = recordDao.observePendingCount()
 
-    fun observeCounters(eventId: String) = combine(observeGuests(eventId), observeRecords(eventId)) { guests, records ->
+    override fun observeCounters(eventId: String): Flow<EventCounters> = combine(observeGuests(eventId), observeRecords(eventId)) { guests, records ->
         CounterCalculator.calculate(guests, records)
     }
 
     suspend fun getGuest(ticketId: String): Guest? = guestDao.getByTicket(ticketId)?.toDomain()
 
-    suspend fun scan(rawQr: String, gateId: String, operator: String): ScanResult? {
+    override suspend fun scan(rawQr: String, gateId: String, operator: String): ScanResult? {
         val key = eventKey ?: return null
         val config = eventConfig ?: return null
         val guests = guestDao.listByEvent(config.eventId).map { it.toDomain() }
@@ -82,7 +85,7 @@ class PortariaRepository(
         } else result
     }
 
-    suspend fun manualCheckIn(ticketId: String, reason: String, gateId: String, operator: String): ManualActionResult {
+    override suspend fun manualCheckIn(ticketId: String, reason: String, gateId: String, operator: String): ManualActionResult {
         val config = eventConfig ?: return ManualActionResult.Rejected("no_session")
         val records = recordDao.listByEvent(config.eventId).map { it.toDomain() }
         val result = manualActions.manualCheckIn(ticketId, reason, config.eventId, gateId, operator, records)
@@ -90,7 +93,7 @@ class PortariaRepository(
         return result
     }
 
-    suspend fun undoEntry(ticketId: String, reason: String, supervisorPin: String, expectedSupervisorPin: String, gateId: String, operator: String): ManualActionResult {
+    override suspend fun undoEntry(ticketId: String, reason: String, supervisorPin: String, expectedSupervisorPin: String, gateId: String, operator: String): ManualActionResult {
         val config = eventConfig ?: return ManualActionResult.Rejected("no_session")
         val records = recordDao.listByEvent(config.eventId).map { it.toDomain() }
         val result = manualActions.undoEntry(ticketId, reason, supervisorPin, expectedSupervisorPin, config.eventId, gateId, operator, records)
@@ -98,7 +101,7 @@ class PortariaRepository(
         return result
     }
 
-    suspend fun syncNow(): SyncState {
+    override suspend fun syncNow(): SyncState {
         val pending = recordDao.pending(200).map { it.toDomain() }
         val outcome = syncCoordinator.sync(pending)
         db.runInTransaction {
@@ -125,11 +128,18 @@ class PortariaRepository(
         return outcome.state
     }
 
-    suspend fun exportGuestsCsv(eventId: String): String {
+    override suspend fun exportGuestsCsv(eventId: String): String {
         val guests = guestDao.listByEvent(eventId).map { it.toDomain() }
         val records = recordDao.listByEvent(eventId).map { it.toDomain() }
         return CsvExport.guestsCsv(guests, records)
     }
 
     fun resolveState(guest: Guest, records: List<ScanRecord>) = EntryStateResolver.activeEntry(records, guest.ticketId)
+
+    override suspend fun setOperator(name: String) = settings.setOperator(name)
+    override suspend fun setGate(gateId: String) = settings.setGate(gateId)
+    override suspend fun setSound(enabled: Boolean) = settings.setSound(enabled)
+    override suspend fun setVibration(enabled: Boolean) = settings.setVibration(enabled)
+    override suspend fun setLargeFont(enabled: Boolean) = settings.setLargeFont(enabled)
+    override suspend fun setLanguage(value: String) = settings.setLanguage(value)
 }

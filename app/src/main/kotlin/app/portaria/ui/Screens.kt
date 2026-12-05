@@ -75,19 +75,71 @@ fun ScanScreen(
     onOpenList: () -> Unit,
     onOpenSync: () -> Unit,
     onOpenSettings: () -> Unit,
+    permissionGrantedOverride: Boolean? = null,
+    cameraContent: (@Composable (Modifier) -> Unit)? = null,
 ) {
-    val c = PortariaTheme.colors
-    val context = LocalContext.current
+    if (permissionGrantedOverride != null) {
+        ScanScreenContent(
+            eventName = eventName,
+            entered = entered,
+            total = total,
+            pending = pending,
+            scanState = scanState,
+            onScan = onScan,
+            onDismissResult = onDismissResult,
+            onOpenList = onOpenList,
+            onOpenSync = onOpenSync,
+            onOpenSettings = onOpenSettings,
+            hasCameraPermission = permissionGrantedOverride,
+            onRequestPermission = {},
+            cameraContent = cameraContent,
+        )
+        return
+    }
+
     var hasCameraPermission by remember { mutableStateOf(false) }
-    var showManual by rememberSaveable { mutableStateOf(false) }
-    var manualQr by rememberSaveable { mutableStateOf("") }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasCameraPermission = granted
     }
-
     LaunchedEffect(Unit) {
         permissionLauncher.launch(Manifest.permission.CAMERA)
     }
+    ScanScreenContent(
+        eventName = eventName,
+        entered = entered,
+        total = total,
+        pending = pending,
+        scanState = scanState,
+        onScan = onScan,
+        onDismissResult = onDismissResult,
+        onOpenList = onOpenList,
+        onOpenSync = onOpenSync,
+        onOpenSettings = onOpenSettings,
+        hasCameraPermission = hasCameraPermission,
+        onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+        cameraContent = cameraContent,
+    )
+}
+
+@Composable
+private fun ScanScreenContent(
+    eventName: String,
+    entered: Int,
+    total: Int,
+    pending: Int,
+    scanState: ScanUiState,
+    onScan: (String) -> Unit,
+    onDismissResult: () -> Unit,
+    onOpenList: () -> Unit,
+    onOpenSync: () -> Unit,
+    onOpenSettings: () -> Unit,
+    hasCameraPermission: Boolean,
+    onRequestPermission: () -> Unit,
+    cameraContent: (@Composable (Modifier) -> Unit)?,
+) {
+    val c = PortariaTheme.colors
+    var showManual by rememberSaveable { mutableStateOf(false) }
+    var manualQr by rememberSaveable { mutableStateOf("") }
 
     Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
         Row(
@@ -118,13 +170,17 @@ fun ScanScreen(
             contentAlignment = Alignment.Center,
         ) {
             if (hasCameraPermission) {
-                CameraScanner(
-                    onQr = onScan,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                if (cameraContent != null) {
+                    cameraContent(Modifier.fillMaxSize())
+                } else {
+                    CameraScanner(
+                        onQr = onScan,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
                 ScanFrame(modifier = Modifier.matchParentSize())
             } else {
-                CameraPermissionBlock(onRequest = { permissionLauncher.launch(Manifest.permission.CAMERA) })
+                CameraPermissionBlock(onRequest = onRequestPermission)
             }
         }
 
@@ -621,4 +677,52 @@ fun vibrateForResult(context: Context, outcome: ReadOutcome) {
         ReadOutcome.INVALID -> VibrationEffect.createOneShot(450, VibrationEffect.DEFAULT_AMPLITUDE)
     }
     vibrator.vibrate(effect)
+}
+
+@Composable
+fun LoginScreen(onLogin: (String, String, String, (Boolean) -> Unit) -> Unit) {
+    val colors = PortariaTheme.colors
+    var pin by rememberSaveable { mutableStateOf("") }
+    var operator by rememberSaveable { mutableStateOf("") }
+    var gate by rememberSaveable { mutableStateOf("GATE-A") }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val errRequired = stringResource(R.string.login_error_required)
+    val errInvalid = stringResource(R.string.login_error_invalid)
+    val errOperator = stringResource(R.string.select_error_operator)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.asphalt)
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(stringResource(R.string.login_title), style = MaterialTheme.typography.displayMedium, color = colors.bone)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.login_subtitle), style = MaterialTheme.typography.bodyLarge, color = colors.secondary)
+        Spacer(Modifier.height(32.dp))
+        FieldLabel(stringResource(R.string.login_pin_label))
+        PortariaTextField(value = pin, onValueChange = { pin = it }, label = stringResource(R.string.login_pin_label))
+        Spacer(Modifier.height(16.dp))
+        FieldLabel(stringResource(R.string.select_operator_label))
+        PortariaTextField(value = operator, onValueChange = { operator = it }, label = stringResource(R.string.select_operator_hint))
+        Spacer(Modifier.height(16.dp))
+        FieldLabel(stringResource(R.string.select_gate_label))
+        PortariaTextField(value = gate, onValueChange = { gate = it }, label = stringResource(R.string.select_gate_label))
+        if (error != null) {
+            Spacer(Modifier.height(12.dp))
+            Text(error!!, color = colors.invalidText, style = MaterialTheme.typography.bodyMedium)
+        }
+        Spacer(Modifier.height(24.dp))
+        PrimaryButton(text = stringResource(R.string.login_button), onClick = {
+            when {
+                pin.isBlank() -> error = errRequired
+                operator.isBlank() -> error = errOperator
+                else -> onLogin(pin, operator.trim(), gate.trim().ifBlank { "GATE-A" }) { ok ->
+                    error = if (ok) null else errInvalid
+                }
+            }
+        }, modifier = Modifier.fillMaxWidth())
+    }
 }

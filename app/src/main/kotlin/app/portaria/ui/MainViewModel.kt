@@ -3,8 +3,8 @@ package app.portaria.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import app.portaria.data.AppGateway
 import app.portaria.data.DemoLoginResult
-import app.portaria.data.PortariaRepository
 import app.portaria.data.SessionSettings
 import app.portaria.domain.EntryStateResolver
 import app.portaria.domain.EventCounters
@@ -38,25 +38,25 @@ data class GuestListItem(
     val lastEntryTime: String? = null,
 )
 
-class MainViewModel(private val repo: PortariaRepository) : ViewModel() {
+class MainViewModel(private val repo: AppGateway) : ViewModel() {
 
-    val settings: StateFlow<SessionSettings> = repo.settings.flow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SessionSettings())
+    val settings: StateFlow<SessionSettings> = repo.settingsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SessionSettings())
 
     val pendingCount: StateFlow<Int> = repo.observePendingCount()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
-    val guests: StateFlow<List<Guest>> = repo.settings.flow
+    val guests: StateFlow<List<Guest>> = repo.settingsFlow
         .flatMapLatest { repo.observeGuests(it.eventId) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val records: StateFlow<List<ScanRecord>> = repo.settings.flow
+    val records: StateFlow<List<ScanRecord>> = repo.settingsFlow
         .flatMapLatest { repo.observeRecords(it.eventId) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val counters: StateFlow<EventCounters?> = repo.settings.flow
+    val counters: StateFlow<EventCounters?> = repo.settingsFlow
         .flatMapLatest { repo.observeCounters(it.eventId) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val guestItems: StateFlow<List<GuestListItem>> = combine(guests, records) { g, r ->
         g.map { guest ->
@@ -74,7 +74,7 @@ class MainViewModel(private val repo: PortariaRepository) : ViewModel() {
                 lastEntryTime = active?.timestamp?.toString(),
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _scanState = MutableStateFlow(ScanUiState())
     val scanState: StateFlow<ScanUiState> = _scanState
@@ -85,8 +85,8 @@ class MainViewModel(private val repo: PortariaRepository) : ViewModel() {
         viewModelScope.launch {
             val result = repo.login(pin)
             if (result is DemoLoginResult.Success) {
-                repo.settings.setOperator(operator.trim())
-                repo.settings.setGate(gateId)
+                repo.setOperator(operator.trim())
+                repo.setGate(gateId)
                 onResult(true)
             } else {
                 onResult(false)
@@ -136,15 +136,15 @@ class MainViewModel(private val repo: PortariaRepository) : ViewModel() {
         viewModelScope.launch { repo.syncNow() }
     }
 
-    fun setSound(enabled: Boolean) = viewModelScope.launch { repo.settings.setSound(enabled) }
-    fun setVibration(enabled: Boolean) = viewModelScope.launch { repo.settings.setVibration(enabled) }
-    fun setLargeFont(enabled: Boolean) = viewModelScope.launch { repo.settings.setLargeFont(enabled) }
-    fun setLanguage(value: String) = viewModelScope.launch { repo.settings.setLanguage(value) }
+    fun setSound(enabled: Boolean) = viewModelScope.launch { repo.setSound(enabled) }
+    fun setVibration(enabled: Boolean) = viewModelScope.launch { repo.setVibration(enabled) }
+    fun setLargeFont(enabled: Boolean) = viewModelScope.launch { repo.setLargeFont(enabled) }
+    fun setLanguage(value: String) = viewModelScope.launch { repo.setLanguage(value) }
 
     suspend fun exportCsv(): String = repo.exportGuestsCsv(settings.value.eventId)
 
     companion object {
-        fun factory(repo: PortariaRepository): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+        fun factory(repo: AppGateway): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = MainViewModel(repo) as T
         }
