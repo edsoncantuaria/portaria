@@ -111,3 +111,8 @@ Observações das capturas:
 - O gerador de ingressos usa chave derivada do PIN de demo (fictício) e grava saída em `tools/out/` (gitignored).
 - `MainViewModel` passou a depender de `AppGateway` (interface) para permitir testes JVM determinísticos; `PortariaRepository` implementa a interface. Comportamento preservado.
 - `PortariaRepository` aceita `Clock` injetável (padrão `Instant.now()`), usado nos testes de Room.
+
+## Validação externa (revisor)
+- Rodado por revisor: `:app:testDebugUnitTest` (45 testes, 0 falhas) e `:domain:test` (74, 0 falhas), sob limite de 2 GB. Capturas abertas e conferidas a olho: Resultado VÁLIDO pt-BR escuro (palavra ENTRADA LIBERADA em Barlow em 2 linhas, faixa verde, ícone, nome, tipo e código), Leitura (contador "128 DE 240", selo OFFLINE · 7 PENDENTES, moldura de leitura com marcas de canto, câmera substituída por fundo neutro), Lista do dia (faixas verde/âmbar/vermelho, filtros, estados ENTROU, NÃO ENTROU, DUPLICADA TARDIA, CANCELADO). Nota: 8,3.
+- A rodada anterior entregou capturas com texto quebrado letra por letra e foi reprovada; a causa e a correção estão neste arquivo.
+- Restam: câmera real/aparelho/emulador não testados; tela de Leitura com bastante espaço vazio embaixo em 360x800; arquivos grandes (Screens.kt) e modularização no padrão nowinandroid ficam para a rodada de padronização; APK 24 MiB.
