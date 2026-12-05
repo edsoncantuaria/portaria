@@ -29,6 +29,7 @@ import app.portaria.ui.SettingsScreen
 import app.portaria.ui.SyncScreen
 import app.portaria.ui.theme.PortariaTheme
 import app.portaria.ui.theme.PortariaThemeContent
+import com.android.resources.Density
 import com.android.resources.NightMode
 import org.junit.Before
 import org.junit.Rule
@@ -38,13 +39,21 @@ import java.util.TimeZone
 
 class ScreenshotTest {
 
+    // 360x800dp reais: 360x800px com densidade mdpi (160dpi, fator 1.0).
+    // O config anterior mantinha a densidade do Pixel 5 (440dpi, fator 2.75),
+    // o que produzia layout efetivo de ~131x291dp e quebrava todas as telas.
+    private val phone360x800 = DeviceConfig.PIXEL_5.copy(
+        screenWidth = 360,
+        screenHeight = 800,
+        xdpi = 160,
+        ydpi = 160,
+        density = Density.MEDIUM,
+        softButtons = false,
+    )
+
     @get:Rule
     val paparazzi = Paparazzi(
-        deviceConfig = DeviceConfig.PIXEL_5.copy(
-            screenWidth = 360,
-            screenHeight = 800,
-            softButtons = false,
-        ),
+        deviceConfig = phone360x800,
         theme = "android:Theme.Material.NoActionBar",
         maxPercentDifference = 0.0,
     )
@@ -109,10 +118,7 @@ class ScreenshotTest {
         content: @Composable () -> Unit,
     ) {
         paparazzi.unsafeUpdateConfig(
-            DeviceConfig.PIXEL_5.copy(
-                screenWidth = 360,
-                screenHeight = 800,
-                softButtons = false,
+            phone360x800.copy(
                 nightMode = if (dark) NightMode.NIGHT else NightMode.NOTNIGHT,
                 fontScale = fontScale,
                 locale = locale,
