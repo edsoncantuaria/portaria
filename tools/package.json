@@ -1,0 +1,13 @@
+{
+  "name": "portaria-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node src/generate.mjs",
+    "serve": "node src/server.mjs",
+    "test": "node --test src/codec.test.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  }
+}

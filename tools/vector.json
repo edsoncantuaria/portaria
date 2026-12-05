@@ -1,0 +1,9 @@
+{
+  "note": "Fixed cross-compatibility vector (no key). Fictional fixture; key is generated in tests.",
+  "eventId": "EVT-DEMO-2026",
+  "ticketId": "TKT-0001",
+  "type": "VIP",
+  "message": "PTR1.EVT-DEMO-2026.TKT-0001.VIP",
+  "signatureBase32": "GCI4VSIS3K3FRNVE",
+  "token": "PTR1.EVT-DEMO-2026.TKT-0001.VIP.GCI4VSIS3K3FRNVE"
+}

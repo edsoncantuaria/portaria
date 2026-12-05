@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+**/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Android
+*.jks
+*.keystore
+captures/
+
+# OS
+.DS_Store
+
+# Tools (generated demo data may contain fictional local key)
+tools/node_modules/
+tools/out/
+
+# Kotlin
+.kotlin/
