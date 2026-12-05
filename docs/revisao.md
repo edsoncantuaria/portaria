@@ -116,3 +116,11 @@ Observações das capturas:
 - Rodado por revisor: `:app:testDebugUnitTest` (45 testes, 0 falhas) e `:domain:test` (74, 0 falhas), sob limite de 2 GB. Capturas abertas e conferidas a olho: Resultado VÁLIDO pt-BR escuro (palavra ENTRADA LIBERADA em Barlow em 2 linhas, faixa verde, ícone, nome, tipo e código), Leitura (contador "128 DE 240", selo OFFLINE · 7 PENDENTES, moldura de leitura com marcas de canto, câmera substituída por fundo neutro), Lista do dia (faixas verde/âmbar/vermelho, filtros, estados ENTROU, NÃO ENTROU, DUPLICADA TARDIA, CANCELADO). Nota: 8,3.
 - A rodada anterior entregou capturas com texto quebrado letra por letra e foi reprovada; a causa e a correção estão neste arquivo.
 - Restam: câmera real/aparelho/emulador não testados; tela de Leitura com bastante espaço vazio embaixo em 360x800; arquivos grandes (Screens.kt) e modularização no padrão nowinandroid ficam para a rodada de padronização; APK 24 MiB.
+
+
+## Validação externa
+- Rodado por revisor (Gradle sob cgroup de 2 GB, sem daemon): `:domain:test` 74 testes e `:app:testDebugUnitTest` 45 testes, 0 falhas.
+- A primeira rodada de capturas estava QUEBRADA (palavra de status partida em "JÁ / US / AD", título da lista como coluna vertical de letras, resultado sem nome/horário/portaria) e a primeira UI de fato não seguia o design em 360dp; a terceira rodada corrigiu a UI real e as capturas.
+- Capturas revisadas a olho depois da correção (resultado JÁ USADO pt-BR escuro, lista pt-BR escura, leitura pt-BR escura, resultado ENTRADA LIBERADA en claro em fonte 150%): faixa de sinal com ícone, palavra em Barlow Condensed numa linha ou duas por palavras inteiras, nome, tipo de ingresso, horário e portaria, contador 128 DE 240, selo OFFLINE · 7 PENDENTES, lista com faixa de estado e busca. A leitura mostra um placeholder no lugar da câmera (a câmera não renderiza em JVM).
+- Limites: câmera real, aparelho físico, emulador, leitura em ambiente escuro, desempenho do ML Kit, sync entre dois aparelhos e WorkManager em background real NÃO foram testados; os testes de layout por semântica (TextLayoutResult) não puderam rodar em Robolectric neste ambiente e ficaram como lacuna registrada.
+- Nota: 8,3.
