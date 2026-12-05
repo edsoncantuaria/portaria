@@ -1,5 +1,9 @@
 # Portaria
 
+[English](README.md) · Português
+
+<p align="center"><img src="docs/assets/preview.gif" width="280" alt="Portaria: scan result screens for valid, already used and invalid tickets"></p>
+
 Aplicativo Android nativo (Kotlin + Jetpack Compose) para controle de entrada em eventos. A portaria lê o QR do ingresso e o app decide na hora, mesmo sem internet, se a entrada é válida, já usada ou inválida. As leituras ficam em fila local e podem ser sincronizadas quando a rede voltar.
 
 Estado: MVP de demonstração. Não é produto pronto para evento real.
@@ -20,6 +24,37 @@ Estado: MVP de demonstração. Não é produto pronto para evento real.
 - Não integra com bilheteria real, pagamento ou emissão de ingresso para venda.
 - Não usa evento real, dado real ou chave real.
 - Não depende de Play Services para leitura de QR (ML Kit bundled).
+
+## Início rápido
+
+```bash
+cd tools
+npm install
+npm run generate
+```
+
+Saída esperada:
+
+```text
+Generated 240 tickets
+Event: Encontro Demo Portaria 2026 (EVT-DEMO-2026)
+Output: tools/out
+Files: demo-event.json (gitignored, contains demo key), demo-event-public.json, tickets.html
+```
+
+Abra `tools/out/tickets.html`, instale o APK de debug, entre com o PIN de demonstração que o gerador imprime e aponte a câmera para um QR.
+
+## O que é validado
+
+| Regra | Coberta por |
+| --- | --- |
+| Codec do ingresso `PTR1`: evento, ingresso, tipo ou assinatura adulterados são rejeitados; chave errada é rejeitada; padding, caracteres inválidos e tamanhos errados são rejeitados | `domain/src/test/.../TicketCodecTest.kt` |
+| Kotlin e Node geram o mesmo token e a mesma assinatura para um vetor fixo | `CrossCompatTest.kt` + `tools/vector.json` |
+| Duas portarias leem o mesmo ingresso offline: vence o menor timestamp, empate decide pelo id da portaria, a perdedora vira duplicada tardia | `domain/src/test/.../SyncResolverTest.kt` |
+| A sincronização é idempotente, tenta de novo com backoff limitado e avisa desvio de relógio | `domain/src/test/.../SyncCoordinatorTest.kt` |
+| Check-in manual e desfazer exigem motivo; desfazer exige o PIN do supervisor; toda ação é auditada | `domain/src/test/.../DomainRulesTest.kt` |
+| A busca ignora acento e caixa | `domain/src/test/.../DomainRulesTest.kt` |
+| As cores mantêm contraste WCAG AA | `app/src/test/.../ContrastTest.kt` |
 
 ## Requisitos
 

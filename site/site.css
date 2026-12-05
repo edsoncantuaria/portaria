@@ -1,0 +1,50 @@
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow_condensed_bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter_regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains_mono_medium.ttf);font-weight:500;font-display:swap}
+:root{--asfalto:#0D0E11;--ardosia:#17191E;--linha:#2A2D35;--osso:#F4F1EA;--sec:#9CA3AF;--ok:#22C55E;--aviso:#F59E0B;--erro:#EF4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--asfalto);color:var(--osso);font:18px/1.6 "Inter",system-ui,sans-serif}
+.topo{display:flex;justify-content:space-between;align-items:center;max-width:1000px;margin:0 auto;padding:20px 24px}
+.marca{font:700 28px "Barlow Condensed",sans-serif;letter-spacing:.08em}
+.ghost{color:var(--sec);text-decoration:none;border:1px solid var(--linha);padding:6px 14px}
+a{color:var(--osso)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--osso);outline-offset:3px}
+main{max-width:1000px;margin:0 auto;padding:0 24px 48px}
+.hero{padding:40px 0 56px}
+.rotulo{font:500 13px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--sec);margin:0 0 14px}
+h1{font:700 clamp(46px,9vw,104px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 22px;max-width:900px}
+.lead{max-width:640px;color:var(--sec);margin:0 0 36px}
+.gate{position:relative;max-width:520px;border:1px solid var(--linha);background:var(--ardosia);overflow:hidden}
+.painel{display:flex;flex-direction:column;gap:12px;padding:26px 28px 34px;background:var(--ok);color:var(--asfalto);transition:background-color .2s ease-out}
+.gate[data-estado=usado] .painel{background:var(--aviso)}
+.gate[data-estado=invalido] .painel{background:var(--erro)}
+.icone{width:54px;height:54px;border:5px solid currentColor;position:relative;display:block}
+.icone::after{content:"";position:absolute;left:12px;top:2px;width:14px;height:28px;border:solid currentColor;border-width:0 6px 6px 0;transform:rotate(45deg)}
+.gate[data-estado=usado] .icone{border-radius:50%}
+.gate[data-estado=usado] .icone::after{left:22px;top:8px;width:4px;height:18px;border-width:0 0 0 6px;transform:none;box-shadow:12px 14px 0 -2px currentColor}
+.gate[data-estado=invalido] .icone::after{left:21px;top:2px;width:6px;height:40px;border:0;background:currentColor;transform:rotate(45deg);box-shadow:none}
+.titulo{font:700 clamp(44px,8vw,68px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.info{padding:18px 28px 24px;display:flex;flex-direction:column}
+.info b{font:700 30px "Barlow Condensed",sans-serif}
+.info span{color:var(--sec);font:500 14px "JetBrains Mono",monospace}
+.linha-scan{position:absolute;left:0;right:0;top:0;height:3px;background:var(--osso);opacity:0}
+.gate.lendo .linha-scan{animation:scan .45s ease-in-out}
+@keyframes scan{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(150px);opacity:0}}
+.gate.lendo .painel{animation:flash .3s ease-out}
+@keyframes flash{0%{filter:brightness(1.5)}100%{filter:none}}
+.botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.botoes button{background:transparent;color:var(--osso);border:1px solid var(--sec);padding:12px 18px;font:500 14px "JetBrains Mono",monospace;cursor:pointer}
+.botoes button[aria-pressed=true]{background:var(--osso);color:var(--asfalto);border-color:var(--osso)}
+.fatos{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid var(--linha);padding:44px 0}
+.fatos b{display:block;font:700 26px "Barlow Condensed",sans-serif;text-transform:uppercase;margin-bottom:6px}
+.fatos span{color:var(--sec);font-size:16px}
+.telas{display:flex;gap:24px;flex-wrap:wrap;border-top:1px solid var(--linha);padding:44px 0}
+.telas img{width:min(100%,290px);height:auto;border:1px solid var(--linha)}
+.nao{border-top:1px solid var(--linha);padding:40px 0}
+.nao h2{font:700 30px "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 10px}
+.nao p{color:var(--sec);max-width:640px;margin:0}
+footer{max-width:1000px;margin:0 auto;padding:24px;color:var(--sec);font-size:14px}
+.revela{opacity:0;transform:translateY(18px);transition:opacity .45s ease-out,transform .45s ease-out}
+.revela.on{opacity:1;transform:none}
+@media(max-width:720px){.fatos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.revela{opacity:1;transform:none;transition:none}.painel{transition:none}.gate.lendo .linha-scan,.gate.lendo .painel{animation:none}}

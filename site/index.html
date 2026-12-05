@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portaria — o QR decide na hora, mesmo sem internet</title>
+<meta name="description" content="App Android para controle de entrada em eventos: lê o QR do ingresso, decide offline se é válido, já usado ou inválido e sincroniza quando a rede volta.">
+<link rel="canonical" href="/">
+<meta property="og:title" content="Portaria — controle de entrada offline">
+<meta property="og:description" content="Válido, já usado ou inválido em um toque. Duas portarias offline, conflito resolvido na sincronização.">
+<meta property="og:image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0e11'/%3E%3Crect x='5' y='10' width='22' height='12' fill='%2322c55e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="topo"><span class="marca">PORTARIA</span><a class="ghost" href="https://github.com/edsoncantuaria/portaria">Código</a></header>
+<main>
+  <section class="hero">
+    <p class="rotulo">APP ANDROID · ENTRADA DE EVENTOS</p>
+    <h1>O QR decide na hora, mesmo sem internet.</h1>
+    <p class="lead">A pessoa na porta aponta a câmera. O app diz se o ingresso é válido, já foi usado (e onde) ou é inválido (e por quê). As leituras ficam na fila e sincronizam quando a rede volta.</p>
+
+    <div class="gate" id="gate" data-estado="valido" aria-live="polite">
+      <div class="painel" id="painel">
+        <span class="icone" aria-hidden="true"></span>
+        <span class="titulo" id="titulo">ENTRADA LIBERADA</span>
+      </div>
+      <div class="linha-scan" aria-hidden="true"></div>
+      <div class="info">
+        <b id="nome">Ana Souza</b>
+        <span id="detalhe">VIP · TCK-00042</span>
+      </div>
+    </div>
+    <div class="botoes" role="group" aria-label="Simular leitura">
+      <button type="button" data-ir="valido">Ingresso novo</button>
+      <button type="button" data-ir="usado">Segunda leitura</button>
+      <button type="button" data-ir="invalido">QR adulterado</button>
+    </div>
+  </section>
+
+  <section class="fatos revela">
+    <div><b>Offline de verdade</b><span>Assinatura HMAC-SHA256 verificada no aparelho. Sem servidor para decidir.</span></div>
+    <div><b>Duas portarias, um vencedor</b><span>Se duas leem o mesmo ingresso offline, vence o menor horário; a outra vira duplicada tardia, preservada na auditoria.</span></div>
+    <div><b>Decisão humana tem rastro</b><span>Check-in manual e desfazer exigem motivo; desfazer exige PIN de supervisor.</span></div>
+  </section>
+
+  <section class="telas revela">
+    <img src="result_valid.png" width="360" height="800" alt="Resultado verde: entrada liberada para Ana Souza, VIP" loading="lazy">
+    <img src="result_already_used.png" width="360" height="800" alt="Resultado âmbar: já usado, lido às 21:42 na Portaria B" loading="lazy">
+    <img src="result_invalid.png" width="360" height="800" alt="Resultado vermelho: ingresso inválido com o motivo" loading="lazy">
+  </section>
+
+  <section class="nao revela">
+    <h2>O que a Portaria não é</h2>
+    <p>É uma demonstração com dados fictícios. Não integra com bilheteria real, pagamento ou emissão de ingresso, e ainda não foi medida em câmera real de evento.</p>
+  </section>
+</main>
+<footer>Licença MIT · demonstração · <a href="https://edsondev.com.br">edsondev.com.br</a></footer>
+<script src="site.js"></script>
+</body>
+</html>
