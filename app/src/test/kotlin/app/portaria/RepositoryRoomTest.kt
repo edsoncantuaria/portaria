@@ -32,7 +32,7 @@ class RepositoryRoomTest {
     private lateinit var repo: PortariaRepository
     private lateinit var remote: SimulatedRemote
 
-    private var currentNow = java.time.Instant.parse("2026-12-01T20:00:00Z")
+    private var currentNow = java.time.Instant.now()
 
     @Before
     fun setUp() {

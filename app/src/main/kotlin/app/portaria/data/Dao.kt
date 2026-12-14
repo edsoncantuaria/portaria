@@ -24,6 +24,9 @@ interface GuestDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(guests: List<GuestEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(guest: GuestEntity)
+
     @Query("SELECT COUNT(*) FROM guests WHERE eventId = :eventId")
     fun observeCount(eventId: String): Flow<Int>
 }
@@ -66,4 +69,19 @@ interface ScanRecordDao {
             updateSyncStatus(record.id, record.syncStatus, record.note)
         }
     }
+}
+
+@Dao
+interface EventDao {
+    @Query("SELECT * FROM events ORDER BY closed ASC, startsAtEpochMs DESC")
+    fun observeAll(): Flow<List<EventEntity>>
+
+    @Query("SELECT * FROM events WHERE eventId = :eventId LIMIT 1")
+    suspend fun getById(eventId: String): EventEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(event: EventEntity)
+
+    @Query("UPDATE events SET closed = :closed WHERE eventId = :eventId")
+    suspend fun setClosed(eventId: String, closed: Boolean)
 }

@@ -32,8 +32,10 @@ class SimulatedRemote(
             config = EventConfig(
                 eventId = EVENT_ID,
                 name = EVENT_NAME,
-                windowStart = Instant.parse("2026-12-01T18:00:00Z"),
-                windowEnd = Instant.parse("2026-12-02T05:00:00Z"),
+                // Janela demo relativa a hoje: o QR demo precisa validar
+                // no dia em que o app é aberto, não numa data fixa passada.
+                windowStart = Instant.now().minusSeconds(12 * 3600),
+                windowEnd = Instant.now().plusSeconds(36 * 3600),
             ),
             guests = guests,
             gateIds = listOf("GATE-A", "GATE-B"),
@@ -78,7 +80,8 @@ class SimulatedRemote(
 
     companion object {
         const val EVENT_ID = "EVT-DEMO-2026"
-        const val EVENT_NAME = "Encontro Demo Portaria 2026"
+        const val EVENT_NAME = "Noite de Gala — Encontro Demo Portaria 2026"
+        const val EVENT_VENUE = "Espaço Aurora"
         const val DEMO_PIN = "2468"
         const val DEMO_SUPERVISOR_PIN = "1357"
 
@@ -90,24 +93,29 @@ class SimulatedRemote(
 
         fun demoGuests(): List<Guest> {
             val firstNames = listOf(
-                "Ana", "Bruno", "Caio", "Dara", "Elisa", "Felipe", "Gabriela", "Heitor", "Isabela", "Joao",
-                "Karina", "Lucas", "Marina", "Nina", "Otavio", "Paula", "Quintino", "Rafaela", "Sergio", "Tais",
-                "Ulisses", "Vitoria", "Wesley", "Xenia", "Yara", "Zeca", "Alice", "Bento", "Clara", "Diego",
+                "Ana", "Bruno", "Caio", "Dara", "Elisa", "Felipe", "Gabriela", "Heitor", "Isabela", "João",
+                "Karina", "Lucas", "Marina", "Nina", "Otávio", "Paula", "Quintino", "Rafaela", "Sérgio", "Taís",
+                "Ulisses", "Vitória", "Wesley", "Xênia", "Yara", "Zeca", "Alice", "Bento", "Clara", "Diego",
+                "Natália", "Eduarda", "Carla", "Henrique", "Kaio", "Patrícia", "Juliana", "Thiago", "Rafael", "Marta",
             )
             val lastNames = listOf(
                 "Almeida", "Barros", "Cardoso", "Duarte", "Esteves", "Ferreira", "Gomes", "Henriques", "Ibrahim", "Jesus",
                 "Klein", "Lima", "Macedo", "Nogueira", "Oliveira", "Pereira", "Queiroz", "Ribeiro", "Souza", "Teixeira",
             )
-            val types = listOf(TicketType.VIP, TicketType.PISTA, TicketType.MEIA, TicketType.STAFF)
+            // Cotas do evento demo: VIP 40, PISTA 160, STAFF 40.
             val guests = (0 until 240).map { i ->
                 val n = (i + 1).toString().padStart(4, '0')
                 val first = firstNames[i % firstNames.size]
                 val last = lastNames[(i / firstNames.size + i) % lastNames.size]
                 Guest(
                     ticketId = "TKT-$n",
-                    name = "$first $last $n",
+                    name = "$first $last",
                     email = "convidado$n@demo.portaria.local",
-                    type = types[i % types.size],
+                    type = when {
+                        i < 40 -> TicketType.VIP
+                        i < 200 -> TicketType.PISTA
+                        else -> TicketType.STAFF
+                    },
                     canceled = i == 10 || i == 11,
                 )
             }

@@ -11,20 +11,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.portaria.R
 import app.portaria.ui.theme.PortariaTheme
@@ -38,54 +42,265 @@ fun SettingsScreen(
     onSound: (Boolean) -> Unit,
     onVibration: (Boolean) -> Unit,
     onLargeFont: (Boolean) -> Unit,
+    darkTheme: Boolean = true,
+    onDarkTheme: (Boolean) -> Unit = {},
+    expressMode: Boolean = false,
+    onExpressMode: (Boolean) -> Unit = {},
+    gateId: String = "GATE-A",
+    operatorName: String = "",
+    onGate: (String) -> Unit = {},
+    onChangeTeamPin: (current: String, new: String, done: (Boolean) -> Unit) -> Unit = { _, _, done -> done(false) },
+    onLogout: () -> Unit = {},
+    showBack: Boolean = false,
 ) {
     val c = PortariaTheme.colors
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt).verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.action_back).uppercase(), color = c.secondary, style = MaterialTheme.typography.labelMedium)
+    var showPinDialog by rememberSaveable { mutableStateOf(false) }
+    var confirmLogout by rememberSaveable { mutableStateOf(false) }
+
+    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+        ScreenHeader(
+            title = stringResource(R.string.settings_title),
+            subtitle = stringResource(R.string.settings_subtitle, gateLabel(gateId), operatorName),
+            onBack = if (showBack) onBack else null,
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+        ) {
+            SettingsCard {
+                SettingRow(
+                    title = stringResource(R.string.settings_theme),
+                    subtitle = stringResource(R.string.settings_theme_body),
+                    value = stringResource(if (darkTheme) R.string.settings_theme_dark else R.string.settings_theme_light),
+                    active = darkTheme,
+                    onClick = { onDarkTheme(!darkTheme) },
+                )
+                HorizontalDivider(color = c.hairline)
+                SettingRow(
+                    title = stringResource(R.string.settings_sound),
+                    subtitle = stringResource(R.string.settings_sound_body),
+                    value = stringResource(if (sound) R.string.toggle_on_short else R.string.toggle_off_short),
+                    active = sound,
+                    onClick = { onSound(!sound) },
+                )
+                HorizontalDivider(color = c.hairline)
+                SettingRow(
+                    title = stringResource(R.string.settings_vibration),
+                    subtitle = stringResource(R.string.settings_vibration_body),
+                    value = stringResource(if (vibration) R.string.toggle_on_short else R.string.toggle_off_short),
+                    active = vibration,
+                    onClick = { onVibration(!vibration) },
+                )
+                HorizontalDivider(color = c.hairline)
+                SettingRow(
+                    title = stringResource(R.string.settings_express),
+                    subtitle = stringResource(R.string.settings_express_body),
+                    value = stringResource(if (expressMode) R.string.toggle_on_short else R.string.toggle_off_short),
+                    active = expressMode,
+                    onClick = { onExpressMode(!expressMode) },
+                )
+                HorizontalDivider(color = c.hairline)
+                SettingRow(
+                    title = stringResource(R.string.settings_large_font),
+                    subtitle = stringResource(R.string.settings_large_font_body),
+                    value = stringResource(if (largeFont) R.string.toggle_on_short else R.string.toggle_off_short),
+                    active = largeFont,
+                    onClick = { onLargeFont(!largeFont) },
+                )
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = c.bone,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            Spacer(Modifier.height(14.dp))
+
+            SettingsCard {
+                SectionLabel(stringResource(R.string.settings_my_gate))
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    GateChoiceButton(
+                        label = gateLabel("GATE-A"),
+                        selected = gateId == "GATE-A",
+                        modifier = Modifier.weight(1f),
+                    ) { onGate("GATE-A") }
+                    GateChoiceButton(
+                        label = gateLabel("GATE-B"),
+                        selected = gateId == "GATE-B",
+                        modifier = Modifier.weight(1f),
+                    ) { onGate("GATE-B") }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+
+            SettingsCard {
+                SectionLabel(stringResource(R.string.settings_security))
+                Spacer(Modifier.height(12.dp))
+                SecondaryButton(
+                    text = stringResource(R.string.settings_change_pin),
+                    onClick = { showPinDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(10.dp))
+                SecondaryButton(
+                    text = stringResource(R.string.settings_logout),
+                    onClick = { confirmLogout = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+
+            SettingsCard {
+                Text(
+                    stringResource(R.string.settings_about).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.action,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.settings_about_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.bone,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.settings_about_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.secondary,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.settings_version, app.portaria.BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.secondary,
+                )
+            }
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(20.dp))
-        SettingToggle(stringResource(R.string.settings_sound), sound, onSound)
-        SettingToggle(stringResource(R.string.settings_vibration), vibration, onVibration)
-        SettingToggle(stringResource(R.string.settings_large_font), largeFont, onLargeFont)
-        Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleLarge, color = c.bone)
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.settings_version, app.portaria.BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+    }
+
+    if (showPinDialog) {
+        ChangePinDialog(
+            onDismiss = { showPinDialog = false },
+            onChangeTeamPin = onChangeTeamPin,
+        )
+    }
+    if (confirmLogout) {
+        AlertDialog(
+            onDismissRequest = { confirmLogout = false },
+            containerColor = c.slate,
+            shape = RectangleShape,
+            title = {
+                Text(stringResource(R.string.settings_logout_title), style = MaterialTheme.typography.titleLarge, color = c.bone)
+            },
+            text = {
+                Text(
+                    stringResource(R.string.settings_logout_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = c.secondary,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmLogout = false
+                    onLogout()
+                }) {
+                    Text(stringResource(R.string.settings_logout).uppercase(), color = c.action)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLogout = false }) {
+                    Text(stringResource(R.string.manual_cancel).uppercase(), color = c.secondary)
+                }
+            },
+        )
     }
 }
 
 @Composable
-private fun SettingToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SettingsCard(content: @Composable () -> Unit) {
     val c = PortariaTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onChange(!checked) }.padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, c.hairline, RectangleShape)
+            .background(c.slate)
+            .padding(16.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = c.bone)
-        Box(
-            modifier = Modifier
-                .border(2.dp, if (checked) c.valid else c.hairline, RectangleShape)
-                .background(if (checked) c.valid else c.slate)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Text(
-                text = if (checked) stringResource(R.string.toggle_on) else stringResource(R.string.toggle_off),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (checked) c.validOnFilled else c.secondary,
-            )
-        }
+        content()
     }
+}
+
+@Composable
+private fun GateChoiceButton(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = PortariaTheme.colors
+    Box(
+        modifier = modifier
+            .border(1.dp, if (selected) c.action else c.hairline, RectangleShape)
+            .background(c.asphalt)
+            .clickable(onClick = onClick)
+            .padding(vertical = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label.uppercase(),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) c.action else c.secondary,
+            modifier = Modifier
+                .padding(horizontal = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun ChangePinDialog(
+    onDismiss: () -> Unit,
+    onChangeTeamPin: (String, String, (Boolean) -> Unit) -> Unit,
+) {
+    val c = PortariaTheme.colors
+    var current by rememberSaveable { mutableStateOf("") }
+    var newPin by rememberSaveable { mutableStateOf("") }
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    val okText = stringResource(R.string.settings_change_pin_ok)
+    val errText = stringResource(R.string.settings_change_pin_error)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.slate,
+        shape = RectangleShape,
+        title = {
+            Text(stringResource(R.string.settings_change_pin), style = MaterialTheme.typography.titleLarge, color = c.bone)
+        },
+        text = {
+            Column {
+                PortariaTextField(
+                    value = current,
+                    onValueChange = { current = it.filter { ch -> ch.isDigit() }.take(4) },
+                    label = stringResource(R.string.settings_pin_current),
+                    keyboardType = KeyboardType.NumberPassword,
+                    password = true,
+                )
+                Spacer(Modifier.height(12.dp))
+                PortariaTextField(
+                    value = newPin,
+                    onValueChange = { newPin = it.filter { ch -> ch.isDigit() }.take(4) },
+                    label = stringResource(R.string.settings_pin_new),
+                    keyboardType = KeyboardType.NumberPassword,
+                    password = true,
+                )
+                if (message != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(message!!, style = MaterialTheme.typography.bodyMedium, color = c.bone)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onChangeTeamPin(current, newPin) { ok -> message = if (ok) okText else errText }
+            }) {
+                Text(stringResource(R.string.manual_confirm).uppercase(), color = c.action)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_close).uppercase(), color = c.secondary)
+            }
+        },
+    )
 }

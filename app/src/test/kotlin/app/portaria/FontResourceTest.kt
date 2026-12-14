@@ -26,29 +26,29 @@ class FontResourceTest {
     }
 
     @Test
-    fun barlowCondensedBoldIsBundled() {
-        assertTrue(File(projectRoot(), "app/src/main/res/font/barlow_condensed_bold.ttf").exists())
+    fun sairaCondensedBoldIsBundled() {
+        assertTrue(File(projectRoot(), "app/src/main/res/font/saira_condensed_bold.ttf").exists())
     }
 
     @Test
-    fun interFontsAreBundled() {
+    fun sairaFontsAreBundled() {
         val root = projectRoot()
-        assertTrue(File(root, "app/src/main/res/font/inter_regular.ttf").exists())
-        assertTrue(File(root, "app/src/main/res/font/inter_medium.ttf").exists())
-        assertTrue(File(root, "app/src/main/res/font/inter_semibold.ttf").exists())
+        assertTrue(File(root, "app/src/main/res/font/saira_regular.ttf").exists())
+        assertTrue(File(root, "app/src/main/res/font/saira_semibold.ttf").exists())
+        assertTrue(File(root, "app/src/main/res/font/saira_bold.ttf").exists())
     }
 
     @Test
-    fun jetBrainsMonoFontsAreBundled() {
+    fun splineSansMonoFontsAreBundled() {
         val root = projectRoot()
-        assertTrue(File(root, "app/src/main/res/font/jetbrains_mono_regular.ttf").exists())
-        assertTrue(File(root, "app/src/main/res/font/jetbrains_mono_medium.ttf").exists())
+        assertTrue(File(root, "app/src/main/res/font/spline_sans_mono_regular.ttf").exists())
+        assertTrue(File(root, "app/src/main/res/font/spline_sans_mono_semibold.ttf").exists())
     }
 
     @Test
     fun themeUsesBundledFontFamilies() {
-        assertNotNull(app.portaria.ui.theme.BarlowCondensed)
-        assertNotNull(app.portaria.ui.theme.Inter)
-        assertNotNull(app.portaria.ui.theme.JetBrainsMono)
+        assertNotNull(app.portaria.ui.theme.SairaCondensed)
+        assertNotNull(app.portaria.ui.theme.Saira)
+        assertNotNull(app.portaria.ui.theme.SplineSansMono)
     }
 }

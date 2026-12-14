@@ -123,6 +123,37 @@ class MainViewModelTest {
         override suspend fun setVibration(enabled: Boolean) { settingsState.value = settingsState.value.copy(vibrationEnabled = enabled) }
         override suspend fun setLargeFont(enabled: Boolean) { settingsState.value = settingsState.value.copy(largeFont = enabled) }
         override suspend fun setLanguage(value: String) { settingsState.value = settingsState.value.copy(language = value) }
+        override fun observeEvents(): Flow<List<app.portaria.data.EventInfo>> =
+            MutableStateFlow(emptyList())
+        override suspend fun logout() { settingsState.value = settingsState.value.copy(loggedIn = false) }
+        override suspend fun restoreSession() {}
+        override suspend fun switchEvent(eventId: String): Boolean {
+            settingsState.value = settingsState.value.copy(eventId = eventId)
+            return true
+        }
+        override suspend fun createEvent(
+            name: String,
+            venue: String,
+            startsAt: Instant,
+            quotas: Map<app.portaria.domain.TicketType, Int>,
+            guests: List<app.portaria.domain.ImportedGuest>,
+        ): app.portaria.data.EventInfo = app.portaria.data.EventInfo(
+            eventId = "EVT-TEST", name = name, venue = venue, startsAt = startsAt,
+            closed = false, quotaVip = 0, quotaPista = 0, quotaStaff = 0, quotaMeia = 0,
+        )
+        override suspend fun setEventClosed(eventId: String, closed: Boolean) {}
+        override suspend fun addWalkIn(
+            name: String,
+            type: app.portaria.domain.TicketType,
+            gateId: String,
+            operator: String,
+        ): Guest? = Guest("WALK-0001", name, "", type)
+        override suspend fun ticketCode(guest: Guest): String? = "PTR1.EVT-DEMO-2026." + guest.ticketId
+        override suspend fun exportAuditCsv(eventId: String): String = exportedCsv
+        override suspend fun setDarkTheme(dark: Boolean) { settingsState.value = settingsState.value.copy(darkTheme = dark) }
+        override suspend fun setExpressMode(enabled: Boolean) { settingsState.value = settingsState.value.copy(expressMode = enabled) }
+        override suspend fun changeTeamPin(currentPin: String, newPin: String): Boolean = true
+        override suspend fun resetTeamPin(supervisorPin: String, expectedSupervisorPin: String): Boolean = true
     }
 
     @Test

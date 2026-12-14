@@ -3,6 +3,7 @@ package app.portaria.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,12 @@ data class SessionSettings(
     val lastSyncEpochMs: Long = 0L,
     val lastSyncError: String? = null,
     val clockSkewMinutes: Long = 0L,
+    // Catraca: tema escuro é o padrão da entrada noturna; claro é opcional.
+    val darkTheme: Boolean = true,
+    // Modo Expresso: válido libera com flash compacto, sem carimbo cheio.
+    val expressMode: Boolean = false,
+    // Hash do PIN da equipe quando trocado nos Ajustes; vazio = PIN demo.
+    val teamPinHash: String = "",
 )
 
 class SettingsStore(private val context: Context) {
@@ -36,9 +43,12 @@ class SettingsStore(private val context: Context) {
         val LARGE_FONT = booleanPreferencesKey("large_font")
         val LANGUAGE = stringPreferencesKey("language")
         val SUPERVISOR_PIN = stringPreferencesKey("supervisor_pin")
-        val LAST_SYNC = androidx.datastore.preferences.core.longPreferencesKey("last_sync")
+        val LAST_SYNC = longPreferencesKey("last_sync")
         val LAST_SYNC_ERROR = stringPreferencesKey("last_sync_error")
-        val CLOCK_SKEW_MIN = androidx.datastore.preferences.core.longPreferencesKey("clock_skew_min")
+        val CLOCK_SKEW_MIN = longPreferencesKey("clock_skew_min")
+        val DARK_THEME = booleanPreferencesKey("dark_theme")
+        val EXPRESS_MODE = booleanPreferencesKey("express_mode")
+        val TEAM_PIN_HASH = stringPreferencesKey("team_pin_hash")
     }
 
     val flow: Flow<SessionSettings> = context.dataStore.data.map { p ->
@@ -55,6 +65,9 @@ class SettingsStore(private val context: Context) {
             lastSyncEpochMs = p[Keys.LAST_SYNC] ?: 0L,
             lastSyncError = p[Keys.LAST_SYNC_ERROR],
             clockSkewMinutes = p[Keys.CLOCK_SKEW_MIN] ?: 0L,
+            darkTheme = p[Keys.DARK_THEME] ?: true,
+            expressMode = p[Keys.EXPRESS_MODE] ?: false,
+            teamPinHash = p[Keys.TEAM_PIN_HASH] ?: "",
         )
     }
 
@@ -67,6 +80,9 @@ class SettingsStore(private val context: Context) {
     suspend fun setLargeFont(enabled: Boolean) { context.dataStore.edit { it[Keys.LARGE_FONT] = enabled } }
     suspend fun setLanguage(value: String) { context.dataStore.edit { it[Keys.LANGUAGE] = value } }
     suspend fun setSupervisorPin(pin: String) { context.dataStore.edit { it[Keys.SUPERVISOR_PIN] = pin } }
+    suspend fun setDarkTheme(dark: Boolean) { context.dataStore.edit { it[Keys.DARK_THEME] = dark } }
+    suspend fun setExpressMode(enabled: Boolean) { context.dataStore.edit { it[Keys.EXPRESS_MODE] = enabled } }
+    suspend fun setTeamPinHash(hash: String) { context.dataStore.edit { it[Keys.TEAM_PIN_HASH] = hash } }
     suspend fun setSyncResult(epochMs: Long, error: String?, skewMinutes: Long) {
         context.dataStore.edit {
             it[Keys.LAST_SYNC] = epochMs

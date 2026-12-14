@@ -18,7 +18,15 @@ import app.portaria.domain.ScanRecordType
 import app.portaria.domain.SyncStatus
 import app.portaria.domain.TicketType
 import app.portaria.domain.ValidationReason
+import app.portaria.data.EventInfo
+import app.portaria.domain.CounterCalculator
 import app.portaria.ui.DetailScreen
+import app.portaria.ui.EventsScreen
+import app.portaria.ui.HistoryScreen
+import app.portaria.ui.NewEventScreen
+import app.portaria.ui.RecentEntry
+import app.portaria.ui.ReportScreen
+import app.portaria.ui.WalkInScreen
 import app.portaria.ui.GuestListItem
 import app.portaria.ui.ListScreen
 import app.portaria.ui.LoginScreen
@@ -158,6 +166,14 @@ class ScreenshotTest {
                             onOpenList = {},
                             onOpenSync = {},
                             onOpenSettings = {},
+                            counters = CounterCalculator.calculate(
+                                items().map { it.guest },
+                                listOf(record("r1", "TCK-00042")),
+                            ),
+                            recent = listOf(
+                                RecentEntry("r1", "Ana Souza", TicketType.VIP, ReadOutcome.VALID, fixedInstant, "GATE-A"),
+                                RecentEntry("r2", "Carla Nunes", TicketType.STAFF, ReadOutcome.ALREADY_USED, fixedInstant, "GATE-B"),
+                            ),
                             permissionGrantedOverride = true,
                             cameraContent = { mod ->
                                 CameraPlaceholder(mod)
@@ -173,6 +189,8 @@ class ScreenshotTest {
                                 ticketId = "TCK-00042",
                                 ticketType = TicketType.VIP,
                                 guestName = "Ana Souza",
+                                firstReadAt = fixedInstant,
+                                firstReadGate = "GATE-A",
                             ),
                             onDismiss = {},
                         )
@@ -237,6 +255,82 @@ class ScreenshotTest {
                             onBack = {},
                             onSyncNow = {},
                         )
+                    }
+
+                    render(localeTag, dark, scale, "events_$suffix") {
+                        EventsScreen(
+                            events = listOf(
+                                EventInfo(
+                                    eventId = "EVT-DEMO-2026",
+                                    name = "Noite de Gala — Encontro Demo Portaria 2026",
+                                    venue = "Espaço Aurora",
+                                    startsAt = fixedInstant,
+                                    closed = false,
+                                    quotaVip = 40, quotaPista = 160, quotaStaff = 40, quotaMeia = 0,
+                                ),
+                                EventInfo(
+                                    eventId = "EVT-MEETUP-OUT26",
+                                    name = "Meetup Android SP — Outubro",
+                                    venue = "Auditório Paulista",
+                                    startsAt = fixedInstant,
+                                    closed = true,
+                                    quotaVip = 0, quotaPista = 150, quotaStaff = 0, quotaMeia = 0,
+                                ),
+                            ),
+                            activeEventId = "EVT-DEMO-2026",
+                            counters = CounterCalculator.calculate(
+                                items().map { it.guest },
+                                listOf(record("r1", "TCK-00042")),
+                            ),
+                            gateId = "GATE-A",
+                            operatorName = "Lucas Ferreira",
+                            onBack = {},
+                            onOpenScanner = {},
+                            onOpenReport = {},
+                            onNewEvent = {},
+                        )
+                    }
+
+                    render(localeTag, dark, scale, "report_$suffix") {
+                        ReportScreen(
+                            event = EventInfo(
+                                eventId = "EVT-DEMO-2026",
+                                name = "Noite de Gala",
+                                venue = "Espaço Aurora",
+                                startsAt = fixedInstant,
+                                closed = false,
+                                quotaVip = 40, quotaPista = 160, quotaStaff = 40, quotaMeia = 0,
+                            ),
+                            counters = CounterCalculator.calculate(
+                                items().map { it.guest },
+                                listOf(record("r1", "TCK-00042"), record("r3", "TCK-00044")),
+                            ),
+                            records = listOf(record("r1", "TCK-00042"), record("r3", "TCK-00044")),
+                            onOpenHistory = {},
+                            onExportCsv = {},
+                            onExportAuditCsv = {},
+                            onCloseEvent = {},
+                            onReopenEvent = {},
+                        )
+                    }
+
+                    render(localeTag, dark, scale, "history_$suffix") {
+                        HistoryScreen(
+                            records = listOf(
+                                record("r1", "TCK-00042"),
+                                record("r2", "TCK-00042", ScanRecordType.DUPLICATE_ATTEMPT, ReadOutcome.ALREADY_USED, ValidationReason.JA_USADO, SyncStatus.PENDING, "GATE-B", "marcos"),
+                            ),
+                            guestNames = mapOf("TCK-00042" to "Ana Souza"),
+                            onBack = {},
+                        )
+                    }
+
+                    render(localeTag, dark, scale, "new_event_$suffix") {
+                        NewEventScreen(onBack = {}, onCreate = { _, _, _, _, _ -> })
+                    }
+
+                    render(localeTag, dark, scale, "walkin_$suffix") {
+                        WalkInScreen(onBack = {}, onAdd = { _, _, done -> done(true) })
                     }
 
                     render(localeTag, dark, scale, "settings_$suffix") {
