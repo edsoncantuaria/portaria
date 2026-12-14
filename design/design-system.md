@@ -1,11 +1,51 @@
-# Portaria — sistema visual (partido do Stitch projeto 1623815658700668500 "Box Office Signal"; reimplementar em Compose, não copiar)
+# Portaria — Direção "Catraca"
 
-Conceito: sinalização de aeroporto + bilheteria + pulseira de festival. Escuro primeiro (não cegar na entrada de um evento à noite), carimbos retangulares, status que se lê a 1 metro. Cantos RETOS (0dp) em tudo, bordas estruturais de 1-2dp, sem sombra, sem gradiente, sem pílulas, sem azul corporativo, sem emoji.
-Cores (escuro, padrão): asfalto #0D0E11 (fundo/câmera), ardósia #17191E (cartões, barras), hairline #2A2D35, texto osso #F4F1EA, secundário #9CA3AF (AA sobre asfalto). Sinais SEMPRE com palavra e ícone além da cor: VÁLIDO verde #22C55E (texto sobre fundo escuro; botão preenchido com texto asfalto), JÁ USADO / OFFLINE / ATENÇÃO âmbar #F59E0B, INVÁLIDO / NEGADO vermelho #EF4444 para preenchimento e #FF6B63 para texto pequeno (AA). Tema claro opcional (papel #F4F1EA, tinta #0D0E11, verde #15803D, âmbar #8A5A00, vermelho #B42318, hairline #CFC9BC; todos AA).
-Tipografia: Barlow Condensed (palavras de status enormes, contadores, títulos, sempre MAIÚSCULAS, 700) + Inter (nomes e corpo) + JetBrains Mono (códigos, horários, rótulos pequenos em maiúsculas, numerais tabulares). Fontes EMBUTIDAS no APK (res/font, TTF OFL baixados de pacote npm @expo-google-fonts ou do repositório google/fonts; licenças em THIRD_PARTY.md), sem Downloadable Fonts/Play Services. Respeitar fontSize do sistema (até 200%) sem quebrar layout.
-Tela de LEITURA: câmera em tela cheia, moldura de leitura retangular sem cantos arredondados com 4 marcas de canto, topo: nome do evento + contador "128 DE 240" em Barlow 44sp, indicador de sincronização (SINCRONIZADO / OFFLINE · 7 PENDENTES) em selo retangular mono, rodapé em zona de polegar: botão BUSCAR CONVIDADO (altura >= 56dp, borda 2dp) e lanterna.
-Tela de RESULTADO (tela cheia, fecha em 2,5 s ou ao toque): faixa superior colorida com a palavra gigante (ENTRADA LIBERADA / JÁ USADO / INVÁLIDO) em Barlow 72-96sp com carimbo retangular, ícone grande (check, relógio/repetição, x) desenhado como vetor, nome do convidado e tipo de ingresso (VIP, PISTA...), em JÁ USADO "LIDO ÀS 21:42 · PORTARIA B", em INVÁLIDO o motivo em linguagem humana. Vibração distinta por resultado (curta / dupla / longa) e som opcional.
-Lista do dia: linhas de 64dp com faixa vertical de 4dp (verde/âmbar/vermelho) à esquerda, nome em Inter, código/horário em mono, separadas por hairline; busca sem acento; chips retangulares (VIP, PORTARIA B, OFFLINE).
-Botões: retângulos 0dp, altura >= 56dp, borda 2dp; primário verde sólido com texto asfalto; perigo/override com contorno vermelho/âmbar; foco visível 2dp osso. Diálogos próprios do app (mesma linguagem), nunca AlertDialog padrão sem estilo.
-Logo/ícone adaptativo: simples e marcante (um carimbo de entrada retangular com um QR estilizado e um check, monocromático para ícone temático), vetor, claro/escuro; ícone de notificação monocromático.
-Acessibilidade: TalkBack lê o resultado ("Entrada liberada. Ana Souza. VIP."), contentDescription em tudo que não é texto, alvos >= 48dp, AA verificado por teste que lê os pares reais do tema, resultado nunca só por cor.
+Conceito: a catraca da entrada. Industrial, noturno, legível a 1 metro
+com o celular na mão e a fila andando.
+
+## Paleta
+
+| Papel | Escuro (padrão) | Claro (opcional) |
+| --- | --- | --- |
+| Fundo | `#121216` grafite-noite | `#F5F2EA` papel |
+| Superfície | `#1B1B21` | `#FFFFFF` |
+| Hairline | `#2E2E38` | `#D8D2C4` |
+| Texto | `#F5F2EA` osso | `#121216` tinta |
+| Secundário | `#A7A7B3` | `#4A4A55` |
+| **Ação (única)** | **`#FFC800` amarelo-sinal** | `#E0A800` |
+| Válido (só veredito) | `#2BD96B` | `#117A37` |
+| Já usado (só veredito) | `#FFB020` | `#8F5B00` |
+| Inválido (só veredito) | `#FF5252` | `#C42020` |
+
+Regras: amarelo é a única cor de ação (botão primário, foco, seleção,
+barra de ocupação, pico da curva). Verde/âmbar/vermelho aparecem só
+como veredito. Faixa zebrada 45° amarelo/preto é reservada
+exclusivamente ao estado offline.
+
+## Tipografia (embutida, 100% offline)
+
+- **Saira** 400/600/700 — nomes, corpo e controles.
+- **Saira Condensed** 700 — palavra do veredito, odômetro, títulos.
+- **Spline Sans Mono** 400/600 — códigos `PTR1`, horários, rótulos.
+
+## Forma e movimento
+
+- Cantos retos (0px), bordas estruturais de 1–2px, sem sombra suave,
+  sem gradiente, sem pílula.
+- Contador odômetro com pulso curto ao registrar entrada.
+- Veredito como carimbo: `scale 1,06 → 1` em 180ms, barra amarela de
+  fechamento automático em 2,5s (válido); toque ou "Próximo da fila"
+  fecha na hora. Modo Expresso: válido vira flash compacto no topo.
+- Linha de leitura amarela varrendo o retículo; fita de recentes
+  abaixo do viewfinder.
+- Respeita redução de movimento do sistema (escala de animação zero).
+- Veredito nunca é comunicado só por cor: palavra gigante + ícone +
+  som e vibração distintos por resultado.
+
+## Navegação
+
+Tab bar inferior: **Escanear · Lista · Relatório · Ajustes**. Topo com
+evento atual, portaria e selo de sync (`ONLINE · N PEND.` / zebra
+quando offline). Menu ≡ abre **Meus eventos** (ativo, encerrados,
+novo evento em 3 passos). Histórico/auditoria a partir do Relatório
+e da fita de recentes; Sync pelo selo do topo.

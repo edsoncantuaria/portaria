@@ -6,7 +6,7 @@
 
 Aplicativo Android nativo (Kotlin + Jetpack Compose) para controle de entrada em eventos. A portaria lê o QR do ingresso e o app decide na hora, mesmo sem internet, se a entrada é válida, já usada ou inválida. As leituras ficam em fila local e podem ser sincronizadas quando a rede voltar.
 
-Estado: MVP de demonstração. Não é produto pronto para evento real.
+Estado: MVP de demonstração com a UI/UX "Catraca". Não é produto pronto para evento real.
 
 ## O que funciona
 
@@ -15,9 +15,12 @@ Estado: MVP de demonstração. Não é produto pronto para evento real.
 - Debounce de 3 segundos para o mesmo QR (sem gerar tentativa).
 - Fila local (Room) de eventos imutáveis para sincronização idempotente.
 - Resolução de conflito offline entre duas portarias: menor timestamp vence; desempate por id da portaria; a leitura perdedora vira `DUPLICADA_TARDIA` (preservada em auditoria).
-- Lista do dia com busca sem acento/caixa, check-in manual com motivo, desfazer entrada com PIN de supervisor, contadores e exportação CSV.
+- Lista do dia com busca sem acento/caixa (nome, e-mail e código), filtros por estado/tipo, check-in manual com motivo, desfazer entrada com PIN de supervisor, Walk-in na porta, contadores e exportação CSV.
+- Interface "Catraca": grafite noturno (`#121216`) com amarelo-sinal (`#FFC800`) como única cor de ação (verde/âmbar/vermelho só veredito), zebra 45° só no offline, contador odômetro, fita de recentes, carimbo de veredito que fecha sozinho em 2,5s, Modo Expresso (flash compacto no válido), lanterna, som/vibração por veredito, tab bar inferior (Escanear · Lista · Relatório · Ajustes), tema claro opcional, redução de movimento. Saira, Saira Condensed e Spline Sans Mono embutidas, 100% offline.
+- Meus eventos: evento ativo com ocupação, encerrados e criação em 3 passos (dados, cotas por tipo, importação CSV) salva no aparelho; fechar/reabrir evento; relatório com ocupação por tipo, curva por hora, Portaria A × B, CSV de convidados e de auditoria; linha do tempo com auditoria de conflitos (`DUPLICATE_LATE`).
+- Login com teclado numérico próprio e escolha Portaria A/B; PIN da equipe trocável nos Ajustes e restaurável pelo supervisor.
 - Fonte remota simulada no app (latência/falha injetáveis) e servidor de demonstração opcional em `tools/`.
-- Tema próprio (escuro padrão, claro opcional), fontes embutidas, strings pt-BR e en.
+- Strings pt-BR e en.
 
 ## O que não é
 
@@ -37,7 +40,7 @@ Saída esperada:
 
 ```text
 Generated 240 tickets
-Event: Encontro Demo Portaria 2026 (EVT-DEMO-2026)
+Event: Noite de Gala — Encontro Demo Portaria 2026 (EVT-DEMO-2026)
 Output: tools/out
 Files: demo-event.json (gitignored, contains demo key), demo-event-public.json, tickets.html
 ```

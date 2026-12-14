@@ -6,7 +6,7 @@ English · [Português](README.pt-BR.md)
 
 Native Android app (Kotlin + Jetpack Compose) for event entry control. The gate scans a ticket QR code and the app decides on the spot, even offline, whether entry is valid, already used, or invalid. Scans are stored locally and can be synced when network returns.
 
-Status: demo MVP. Not ready for real events.
+Status: demo MVP with the "Catraca" UI/UX (turnstile direction). Not ready for real events.
 
 ## What works
 
@@ -15,9 +15,12 @@ Status: demo MVP. Not ready for real events.
 - 3-second debounce for the same QR (no attempt recorded).
 - Local queue (Room) of immutable events for idempotent sync.
 - Offline conflict resolution between two gates: lowest timestamp wins; gate id tie-break; loser becomes `DUPLICATE_LATE` (kept in audit).
-- Day list with accent/case-insensitive search, manual check-in with reason, undo with supervisor PIN, counters, and CSV export.
+- Day list with accent/case-insensitive search, status/type filters, manual check-in with reason, undo with supervisor PIN, walk-in at the door, counters, and CSV export.
+- "Catraca" interface: night graphite (`#121216`) with signal yellow (`#FFC800`) as the only action color; green/amber/red only as verdicts; 45° zebra stripe reserved for offline; odometer counter, recent-entries tape, verdict stamp that closes itself in 2.5s, Express mode (compact flash for valid tickets), torch, sound/vibration per verdict, bottom tab bar (Scan · List · Report · Settings), optional light theme, reduced-motion support. Saira, Saira Condensed and Spline Sans Mono embedded, fully offline.
+- My events: active event with occupancy, closed events, and a 3-step create-event flow (details, quotas per type, CSV guest import) stored locally; closing/reopening an event; report with occupancy by type, arrival curve by hour, gate A × B, guest CSV and audit CSV export; timeline with conflict audit (`DUPLICATE_LATE`).
+- Team PIN keypad login with gate A/B selection; team PIN can be changed in Settings and reset by the supervisor.
 - Simulated remote source in the app (injectable latency/failure) and optional demo server in `tools/`.
-- Custom theme (dark default, optional light), embedded fonts, pt-BR and en strings.
+- pt-BR and en strings.
 
 ## What it is not
 
@@ -37,7 +40,7 @@ Expected output:
 
 ```text
 Generated 240 tickets
-Event: Encontro Demo Portaria 2026 (EVT-DEMO-2026)
+Event: Noite de Gala — Encontro Demo Portaria 2026 (EVT-DEMO-2026)
 Output: tools/out
 Files: demo-event.json (gitignored, contains demo key), demo-event-public.json, tickets.html
 ```

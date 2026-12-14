@@ -2,9 +2,9 @@
 
 ## Fonts (SIL Open Font License 1.1)
 
-- **Barlow Condensed** (Bold) — Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow). License: SIL OFL 1.1.
-- **Inter** (Regular, Medium, SemiBold) — Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter). License: SIL OFL 1.1.
-- **JetBrains Mono** (Regular, Medium) — Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). License: SIL OFL 1.1.
+- **Saira** (Regular, SemiBold, Bold) — Copyright The Saira Project Authors (https://github.com/Omnibus-Type/Saira). License: SIL OFL 1.1.
+- **Saira Condensed** (Bold) — Copyright The Saira Project Authors (https://github.com/Omnibus-Type/Saira). License: SIL OFL 1.1.
+- **Spline Sans Mono** (Regular, SemiBold) — Copyright The Spline Sans Mono Project Authors (https://github.com/SorkinType/SplineSansMono). License: SIL OFL 1.1.
 
 Font files are embedded in `app/src/main/res/font/`. The SIL OFL 1.1 text: https://scripts.sil.org/OFL
 
