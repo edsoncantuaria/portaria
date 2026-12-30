@@ -70,7 +70,16 @@ object CsvExport {
     private fun lines(rows: List<List<String>>): String =
         rows.joinToString("") { row -> row.joinToString(",") { escape(it) } + "\n" }
 
-    private fun escape(value: String): String {
+    /** Spreadsheets run a cell starting with these as a formula. */
+    private val formulaTriggers = charArrayOf('=', '+', '-', '@', '\t', '\r')
+
+    private fun neutralize(value: String): String {
+        val first = value.trimStart(' ').firstOrNull()
+        return if (first != null && first in formulaTriggers) "'$value" else value
+    }
+
+    private fun escape(raw: String): String {
+        val value = neutralize(raw)
         val needsQuote = value.contains(',') || value.contains('"') || value.contains('\n') || value.contains('\r')
         if (!needsQuote) return value
         return "\"" + value.replace("\"", "\"\"") + "\""

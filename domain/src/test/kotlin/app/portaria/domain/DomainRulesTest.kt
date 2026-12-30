@@ -213,6 +213,39 @@ class CsvExportTest {
         assertTrue(csv.contains("ABSENT"))
     }
 
+    private fun exportedName(name: String): String {
+        val csv = CsvExport.guestsCsv(issuer, listOf(Guest("TCK-1", name, "ana@example.test", TicketType.VIP)), emptyList())
+        return csv.substringAfter("\nTCK-1,").substringBefore(",ana@example.test,")
+    }
+
+    @Test
+    fun `cells that spreadsheets would run as formulas are prefixed before quoting`() {
+        for (trigger in listOf("=", "+", "-", "@", "\t")) {
+            assertEquals("'${trigger}CMD()", exportedName("${trigger}CMD()"))
+            assertEquals("'  ${trigger}CMD()", exportedName("  ${trigger}CMD()"))
+        }
+        assertEquals("\"'\rCMD()\"", exportedName("\rCMD()"))
+        assertEquals("\"'=HYPERLINK(\"\"x\"\",\"\"y\"\")\"", exportedName("=HYPERLINK(\"x\",\"y\")"))
+    }
+
+    @Test
+    fun `ordinary cells are exported unchanged`() {
+        for (name in listOf("Ana Souza", "  Ana", "Ana-Maria", "a=b+c@d", "")) {
+            assertEquals(name, exportedName(name))
+        }
+    }
+
+    @Test
+    fun `audit csv and preamble are sanitized too`() {
+        val records = listOf(
+            ScanRecord("r1", "TKT-1", "EVT-DEMO-2026", "GATE-A", "@op", Instant.parse("2026-12-01T20:00:00Z"), ScanRecordType.ENTRY, ReadOutcome.VALID, ValidationReason.OK)
+        )
+        val csv = CsvExport.auditCsv(issuer.copy(eventName = "=Gala"), records)
+
+        assertTrue(csv.contains("# event,'=Gala,EVT-DEMO-2026\n"))
+        assertTrue(csv.contains(",GATE-A,'@op,"))
+    }
+
     @Test
     fun `exports audit csv`() {
         val records = listOf(
