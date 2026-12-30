@@ -25,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -76,7 +75,7 @@ fun DetailScreen(
         else -> code
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.bg)) {
         ScreenHeader(
             title = stringResource(R.string.detail_title),
             subtitle = item?.guest?.ticketId,
@@ -89,11 +88,11 @@ fun DetailScreen(
                 .padding(horizontal = 16.dp),
         ) {
             if (item == null) {
-                Text(stringResource(R.string.list_empty), color = c.secondary, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.list_empty), color = c.ink2, style = MaterialTheme.typography.bodyLarge)
                 return@Column
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TicketTypeChip(text = item.guest.type.name, color = c.bone)
+                TicketTypeChip(text = item.guest.type.name, color = c.ink)
                 Spacer(Modifier.width(10.dp))
                 val stateLabel = when {
                     item.guest.canceled -> stringResource(R.string.list_state_canceled)
@@ -105,7 +104,7 @@ fun DetailScreen(
                     item.guest.canceled -> c.invalidText
                     item.duplicateLate -> c.warning
                     item.entered -> c.valid
-                    else -> c.secondary
+                    else -> c.ink2
                 }
                 StateStamp(text = stateLabel, color = stateColor)
             }
@@ -113,7 +112,7 @@ fun DetailScreen(
             Text(
                 item.guest.name,
                 style = MaterialTheme.typography.headlineMedium,
-                color = c.bone,
+                color = c.ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -129,8 +128,7 @@ fun DetailScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, c.hairline, RectangleShape)
-                        .background(c.slate)
+                        .panel(c.line, c.surface)
                         .clickable {
                             clipboard.setText(AnnotatedString(ticketCode))
                             copied = true
@@ -141,13 +139,13 @@ fun DetailScreen(
                         Text(
                             ticketCode,
                             style = MaterialTheme.typography.labelMedium,
-                            color = c.bone,
+                            color = c.ink,
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             stringResource(if (copied) R.string.detail_code_copied else R.string.detail_code_hint),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (copied) c.action else c.secondary,
+                            color = if (copied) c.accent else c.ink2,
                         )
                     }
                 }
@@ -238,17 +236,17 @@ fun DetailScreen(
             }
 
             Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.detail_history), style = MaterialTheme.typography.titleLarge, color = c.bone)
+            Text(stringResource(R.string.detail_history), style = MaterialTheme.typography.titleLarge, color = c.ink)
             Spacer(Modifier.height(8.dp))
             if (records.isEmpty()) {
-                Text(stringResource(R.string.detail_no_history), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+                Text(stringResource(R.string.detail_no_history), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
             } else {
                 records.sortedByDescending { it.timestamp }.forEach { record ->
                     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                         Text(
                             recordTypeLabel(record.type),
                             style = MaterialTheme.typography.titleMedium,
-                            color = c.bone,
+                            color = c.ink,
                         )
                         Text(
                             stringResource(
@@ -258,13 +256,13 @@ fun DetailScreen(
                                 record.operator,
                             ),
                             style = MaterialTheme.typography.labelSmall,
-                            color = c.secondary,
+                            color = c.ink2,
                         )
                         if (!record.note.isNullOrBlank()) {
-                            Text(record.note ?: "", style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+                            Text(record.note ?: "", style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                         }
                     }
-                    HorizontalDivider(color = c.hairline)
+                    HorizontalDivider(color = c.line)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -287,8 +285,8 @@ fun recordTypeLabel(type: ScanRecordType): String = stringResource(
 internal fun DetailLine(label: String, value: String) {
     val c = PortariaTheme.colors
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = c.secondary)
-        Text(value, style = MaterialTheme.typography.bodyLarge, color = c.bone)
+        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = c.ink2)
+        Text(value, style = MaterialTheme.typography.bodyLarge, color = c.ink)
     }
 }
 
@@ -298,11 +296,10 @@ private fun ActionPanel(title: String, content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, c.hairline, RectangleShape)
-            .background(c.slate)
+            .panel(c.line, c.surface)
             .padding(16.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = c.bone)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = c.ink)
         Spacer(Modifier.height(12.dp))
         content()
     }

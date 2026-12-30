@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monograma Barix: poste da catraca, feixe de leitura e os dois bojos do B. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path android:fillColor="#FF0EA5E9" android:pathData="M6,5h4v22h-4z M12,14.5h16v3h-16z M12,5h8l5,4.5v3h-4v-1.5l-2.5,-2.5h-6.5z M12,27h8l5,-4.5v-3h-4v1.5l-2.5,2.5h-6.5z" />
+</vector>

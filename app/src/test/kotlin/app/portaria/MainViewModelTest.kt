@@ -142,6 +142,7 @@ class MainViewModelTest {
             closed = false, quotaVip = 0, quotaPista = 0, quotaStaff = 0, quotaMeia = 0,
         )
         override suspend fun setEventClosed(eventId: String, closed: Boolean) {}
+        override suspend fun importGuests(guests: List<app.portaria.domain.ImportedGuest>): Int = guests.size
         override suspend fun addWalkIn(
             name: String,
             type: app.portaria.domain.TicketType,

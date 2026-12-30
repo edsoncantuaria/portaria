@@ -3,6 +3,8 @@ package app.portaria.data
 import app.portaria.domain.Clock
 import app.portaria.domain.CounterCalculator
 import app.portaria.domain.CsvExport
+import app.portaria.domain.CsvImport
+import app.portaria.domain.CsvIssuer
 import app.portaria.domain.EntryStateResolver
 import app.portaria.domain.EventConfig
 import app.portaria.domain.EventCounters
@@ -151,18 +153,31 @@ class PortariaRepository(
             createdAtEpochMs = Instant.now().toEpochMilli(),
         )
         eventDao.upsert(entity)
+        addToList(eventId, guests, firstNumber = 1)
+        activate(eventId)
+        return entity.toInfo()
+    }
+
+    override suspend fun importGuests(guests: List<ImportedGuest>): Int {
+        val config = eventConfig ?: return 0
+        if (eventDao.getById(config.eventId)?.closed != false) return 0
+        val existing = guestDao.listByEvent(config.eventId).map { it.toDomain() }
+        val fresh = CsvImport.newOnly(guests, existing)
+        addToList(config.eventId, fresh, firstNumber = existing.count { it.ticketId.startsWith("TKT-") } + 1)
+        return fresh.size
+    }
+
+    private suspend fun addToList(eventId: String, guests: List<ImportedGuest>, firstNumber: Int) {
         guestDao.upsertAll(
             guests.mapIndexed { index, guest ->
                 Guest(
-                    ticketId = "TKT-" + (index + 1).toString().padStart(4, '0') + "-" + eventId.takeLast(4),
+                    ticketId = "TKT-" + (firstNumber + index).toString().padStart(4, '0') + "-" + eventId.takeLast(4),
                     name = guest.name,
                     email = guest.email,
                     type = guest.type,
                 ).toEntity(eventId)
             }
         )
-        activate(eventId)
-        return entity.toInfo()
     }
 
     override suspend fun setEventClosed(eventId: String, closed: Boolean) {
@@ -272,13 +287,20 @@ class PortariaRepository(
     override suspend fun exportGuestsCsv(eventId: String): String {
         val guests = guestDao.listByEvent(eventId).map { it.toDomain() }
         val records = recordDao.listByEvent(eventId).map { it.toDomain() }
-        return CsvExport.guestsCsv(guests, records)
+        return CsvExport.guestsCsv(issuerFor(eventId), guests, records)
     }
 
     override suspend fun exportAuditCsv(eventId: String): String {
         val records = recordDao.listByEvent(eventId).map { it.toDomain() }
-        return CsvExport.auditCsv(records)
+        return CsvExport.auditCsv(issuerFor(eventId), records)
     }
+
+    private suspend fun issuerFor(eventId: String) = CsvIssuer(
+        eventId = eventId,
+        eventName = eventDao.getById(eventId)?.name.orEmpty(),
+        gateId = settings.flow.first().gateId,
+        issuedAt = clock.now(),
+    )
 
     fun resolveState(guest: Guest, records: List<ScanRecord>) = EntryStateResolver.activeEntry(records, guest.ticketId)
 

@@ -68,7 +68,7 @@ fun HistoryScreen(
         else -> records
     }.sortedByDescending { it.timestamp }
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.bg)) {
         ScreenHeader(
             title = stringResource(R.string.history_title),
             subtitle = stringResource(R.string.history_subtitle, entries.size, conflicts.size),
@@ -84,7 +84,7 @@ fun HistoryScreen(
                 ) {
                     byHour.forEach { (hour, list) ->
                         val isPeak = hour == peakHour
-                        CatracaChip(
+                        SelectChip(
                             text = stringResource(R.string.history_hour_chip, hour, list.size) +
                                 if (isPeak) stringResource(R.string.history_peak_suffix) else "",
                             selected = isPeak,
@@ -98,10 +98,10 @@ fun HistoryScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CatracaChip(stringResource(R.string.history_filter_all), filter == "ALL") { filter = "ALL" }
-                CatracaChip(stringResource(R.string.history_filter_conflicts), filter == "CONFLICTS") { filter = "CONFLICTS" }
-                CatracaChip(stringResource(R.string.history_filter_invalid), filter == "INVALID") { filter = "INVALID" }
-                CatracaChip(stringResource(R.string.history_filter_manual), filter == "MANUAL") { filter = "MANUAL" }
+                SelectChip(stringResource(R.string.history_filter_all), filter == "ALL") { filter = "ALL" }
+                SelectChip(stringResource(R.string.history_filter_conflicts), filter == "CONFLICTS") { filter = "CONFLICTS" }
+                SelectChip(stringResource(R.string.history_filter_invalid), filter == "INVALID") { filter = "INVALID" }
+                SelectChip(stringResource(R.string.history_filter_manual), filter == "MANUAL") { filter = "MANUAL" }
             }
             Spacer(Modifier.height(10.dp))
         }
@@ -114,7 +114,7 @@ fun HistoryScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(filtered, key = { it.id }) { record ->
                     HistoryRow(record = record, guestName = record.ticketId?.let { guestNames[it] })
-                    HorizontalDivider(color = c.hairline, modifier = Modifier.padding(start = 16.dp))
+                    HorizontalDivider(color = c.line, modifier = Modifier.padding(start = 16.dp))
                 }
             }
         }
@@ -143,7 +143,7 @@ private fun HistoryRow(record: ScanRecord, guestName: String?) {
         Text(
             formatTimeHm(record.timestamp),
             style = MaterialTheme.typography.labelMedium,
-            color = c.secondary,
+            color = c.ink2,
             maxLines = 1,
         )
         Spacer(Modifier.width(12.dp))
@@ -151,7 +151,7 @@ private fun HistoryRow(record: ScanRecord, guestName: String?) {
             Text(
                 guestName ?: record.ticketId ?: stringResource(R.string.history_unknown_ticket),
                 style = MaterialTheme.typography.titleMedium,
-                color = c.bone,
+                color = c.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -163,7 +163,7 @@ private fun HistoryRow(record: ScanRecord, guestName: String?) {
                     record.operator,
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = c.secondary,
+                color = c.ink2,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -176,7 +176,7 @@ private fun HistoryRow(record: ScanRecord, guestName: String?) {
             }
         }
         if (record.syncStatus == SyncStatus.PENDING) {
-            StateStamp(text = stringResource(R.string.history_pending), color = c.secondary)
+            StateStamp(text = stringResource(R.string.history_pending), color = c.ink2)
         }
     }
 }

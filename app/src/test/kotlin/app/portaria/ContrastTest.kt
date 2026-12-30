@@ -46,47 +46,35 @@ class ContrastTest {
     private fun themeSource(): String = File(projectRoot(), "app/src/main/kotlin/app/portaria/ui/theme/Theme.kt").readText()
 
     private fun colorFromTheme(name: String, source: String): Rgb {
-        val regex = Regex("""$name\s*=\s*Color\(0x([0-9A-Fa-f]{8})\)""")
+        val regex = Regex("""\b$name\s*=\s*Color\(0x([0-9A-Fa-f]{8})\)""")
         val match = regex.find(source) ?: error("color $name not found")
         return parseHex(match.groupValues[1])
     }
 
+    private fun assertPalette(source: String) {
+        fun color(name: String) = colorFromTheme(name, source)
+        fun check(fg: String, bg: String) =
+            assertTrue("$fg on $bg", contrast(color(fg), color(bg)) >= 4.5)
+
+        for (background in listOf("bg", "surface")) {
+            listOf("ink", "ink2", "valid", "warning", "invalidText").forEach { check(it, background) }
+        }
+        check("ink", "recess")
+        check("ink", "accentSoft")
+        check("accent", "bg")
+        check("onAccent", "accent")
+        check("validOnFilled", "valid")
+        check("bg", "warning")
+        check("bg", "invalid")
+    }
+
     @Test
     fun `dark theme pairs meet AA`() {
-        val src = themeSource()
-        val asphalt = colorFromTheme("asphalt", src.substringAfter("DarkPortariaColors").substringBefore("LightPortariaColors"))
-        val bone = colorFromTheme("bone", src.substringAfter("DarkPortariaColors").substringBefore("LightPortariaColors"))
-        val secondary = colorFromTheme("secondary", src.substringAfter("DarkPortariaColors").substringBefore("LightPortariaColors"))
-        val valid = colorFromTheme("valid", src.substringAfter("DarkPortariaColors").substringBefore("LightPortariaColors"))
-        val warning = colorFromTheme("warning", src.substringAfter("DarkPortariaColors").substringBefore("LightPortariaColors"))
-        val invalidText = colorFromTheme("invalidText", src.substringAfter("DarkPortariaColors").substringBefore("LightPortariaColors"))
-        val validOnFilled = colorFromTheme("validOnFilled", src.substringAfter("DarkPortariaColors").substringBefore("LightPortariaColors"))
-
-        assertTrue("bone on asphalt", contrast(bone, asphalt) >= 4.5)
-        assertTrue("secondary on asphalt", contrast(secondary, asphalt) >= 4.5)
-        assertTrue("valid on asphalt", contrast(valid, asphalt) >= 4.5)
-        assertTrue("warning on asphalt", contrast(warning, asphalt) >= 4.5)
-        assertTrue("invalidText on asphalt", contrast(invalidText, asphalt) >= 4.5)
-        assertTrue("validOnFilled on valid", contrast(validOnFilled, valid) >= 4.5)
+        assertPalette(themeSource().substringAfter("val DarkPortariaColors").substringBefore("val LightPortariaColors"))
     }
 
     @Test
     fun `light theme pairs meet AA`() {
-        val src = themeSource()
-        val light = src.substringAfter("LightPortariaColors")
-        val asphalt = colorFromTheme("asphalt", light)
-        val bone = colorFromTheme("bone", light)
-        val secondary = colorFromTheme("secondary", light)
-        val valid = colorFromTheme("valid", light)
-        val warning = colorFromTheme("warning", light)
-        val invalidText = colorFromTheme("invalidText", light)
-        val validOnFilled = colorFromTheme("validOnFilled", light)
-
-        assertTrue("bone on asphalt", contrast(bone, asphalt) >= 4.5)
-        assertTrue("secondary on asphalt", contrast(secondary, asphalt) >= 4.5)
-        assertTrue("valid on asphalt", contrast(valid, asphalt) >= 4.5)
-        assertTrue("warning on asphalt", contrast(warning, asphalt) >= 4.5)
-        assertTrue("invalidText on asphalt", contrast(invalidText, asphalt) >= 4.5)
-        assertTrue("validOnFilled on valid", contrast(validOnFilled, valid) >= 4.5)
+        assertPalette(themeSource().substringAfter("val LightPortariaColors"))
     }
 }

@@ -13,7 +13,7 @@ class ResultSemanticsTest {
             ?: error("project root not found")
     }
 
-    private fun strings(locale: String = "values"): Map<String, String> {
+    private fun strings(locale: String = "values-pt-rBR"): Map<String, String> {
         val file = File(projectRoot(), "app/src/main/res/$locale/strings.xml")
         val regex = Regex("""<string name="([^"]+)">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
         return regex.findAll(file.readText()).associate { it.groupValues[1] to it.groupValues[2] }

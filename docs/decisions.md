@@ -24,3 +24,11 @@
 
 - `ui/Screens.kt` (794 lines) was split into one file per screen (largest: `ScanScreen.kt`, 226 lines).
 - Not tested on a physical camera or an emulator; screenshots in `docs/screenshots` predate the label color fix and should be regenerated.
+
+## Barix repositioning
+
+- Brand only: folder, package, applicationId, repository and the demo salts keep `portaria`, so installed data and generated tickets stay compatible.
+- English moved to `values/`; `values-en/` removed as redundant. Bundle language splits are disabled so the in-app selector always has all three.
+- The integrity code is a truncated SHA-256, not a signature: it flags edits and can be recomputed by anyone.
+- The landing shows "<12ms" for the signature check and states that it was not benchmarked on a device.
+- Both offline gates admit the same ticket until sync; the landing says so.

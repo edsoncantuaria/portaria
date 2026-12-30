@@ -1,12 +1,12 @@
-# Portaria
+# Barix
 
 [English](README.md) · [Português](README.pt-BR.md) · **[Español](README.es.md)**
 
-<p align="center"><img src="docs/assets/preview.gif" width="280" alt="Portaria: pantallas de resultado de lectura para entrada válida, ya usada e inválida"></p>
+<p align="center"><img src="docs/assets/preview.gif" width="280" alt="Barix: pantallas de resultado de lectura para entrada válida, ya usada e inválida"></p>
 
 Aplicación Android nativa (Kotlin + Jetpack Compose) para el control de acceso a eventos. La portería escanea el código QR de la entrada y la app decide en el momento, incluso sin conexión, si la entrada es válida, ya usada o inválida. Las lecturas se guardan en una cola local y pueden sincronizarse cuando vuelve la red.
 
-Estado: MVP de demostración con la UI/UX "Catraca". No es un producto listo para eventos reales.
+Estado: MVP de demostración. No es un producto listo para eventos reales. Barix es el nombre del producto; el repositorio y el paquete Android conservan los identificadores `portaria` / `app.portaria`.
 
 ## Qué funciona
 
@@ -16,11 +16,13 @@ Estado: MVP de demostración con la UI/UX "Catraca". No es un producto listo par
 - Cola local (Room) de eventos inmutables para sincronización idempotente.
 - Resolución de conflicto sin conexión entre dos porterías: gana el menor timestamp; desempate por id de la portería; la lectura perdedora pasa a `DUPLICATE_LATE` (preservada en auditoría).
 - Lista del día con búsqueda sin acentos ni mayúsculas (nombre, e-mail y código), filtros por estado/tipo, check-in manual con motivo, deshacer entrada con PIN de supervisor, walk-in en la puerta, contadores y exportación CSV.
-- Interfaz "Catraca": grafito nocturno (`#121216`) con amarillo-señal (`#FFC800`) como único color de acción (verde/ámbar/rojo solo veredicto), cebra a 45° solo sin conexión, contador odómetro, cinta de recientes, sello de veredicto que se cierra solo en 2,5 s, Modo Express (flash compacto en la válida), linterna, sonido/vibración por veredicto, tab bar inferior (Escanear · Lista · Informe · Ajustes), tema claro opcional, reducción de movimiento. Saira, Saira Condensed y Spline Sans Mono embebidas, 100% sin conexión.
+- Interfaz: grafito industrial (`#0B0E13`) con azul señal (`#0EA5E9`) en el tema oscuro y cerúleo profundo (`#0369A1`) en el claro; verde/ámbar/rojo solo en veredictos, siempre con palabra e icono. Barra superior con evento activo, aforo e indicador de sync; cuatro pestañas (Leer · Lista · Informe · Ajustes); Ajustes divididos en Operación, Evento y CSV y Sync; Modo Exprés, linterna, sonido/vibración por veredicto, reducción de movimiento. Saira, Saira Condensed y Spline Sans Mono embebidas, 100% sin conexión.
 - Eventos: evento activo con ocupación, cerrados y creación en 3 pasos (datos, cupos por tipo, importación CSV de invitados) guardada en el dispositivo; cerrar/reabrir evento; informe con ocupación por tipo, curva por hora, Portería A × B, CSV de invitados y de auditoría; línea de tiempo con auditoría de conflictos (`DUPLICATE_LATE`).
 - Login con teclado numérico propio y elección Portería A/B; PIN del equipo cambiable en Ajustes y restaurable por el supervisor.
 - Fuente remota simulada en la app (latencia/falla inyectables) y servidor de demostración opcional en `tools/`.
-- Cadenas pt-BR y en.
+- Inglés (por defecto), portugués (Brasil) y español, seleccionables en Ajustes.
+- Los CSV exportados llevan cabecera del emisor (evento, puerta, hora) y un código de integridad `BX-XXXX-XXXX`.
+- Importación CSV de invitados en el evento activo (se omiten duplicados por nombre y e-mail).
 
 ## Qué no es
 
@@ -32,7 +34,7 @@ Estado: MVP de demostración con la UI/UX "Catraca". No es un producto listo par
 
 | Lectura | Entrada permitida | Ya usada | Inválida |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/scan_pt-br_dark_100.png" alt="Pantalla de lectura en pt-BR, tema oscuro" width="170"> | <img src="docs/screenshots/result_valid_pt-br_dark_100.png" alt="Resultado de entrada permitida en pt-BR, tema oscuro" width="170"> | <img src="docs/screenshots/result_already_used_pt-br_dark_100.png" alt="Resultado de entrada ya usada en pt-BR, tema oscuro" width="170"> | <img src="docs/screenshots/result_invalid_pt-br_dark_100.png" alt="Resultado de entrada inválida en pt-BR, tema oscuro" width="170"> |
+| <img src="docs/screenshots/scan_es_dark_100.png" alt="Pantalla de lectura en español, tema oscuro" width="170"> | <img src="docs/screenshots/result_valid_es_dark_100.png" alt="Resultado de entrada permitida en español, tema oscuro" width="170"> | <img src="docs/screenshots/result_already_used_es_dark_100.png" alt="Resultado de entrada ya usada en español, tema oscuro" width="170"> | <img src="docs/screenshots/result_invalid_es_dark_100.png" alt="Resultado de entrada inválida en español, tema oscuro" width="170"> |
 
 ## Tecnología
 
@@ -56,7 +58,7 @@ Salida esperada:
 
 ```text
 Generated 240 tickets
-Event: Encontro Demo Portaria 2026 (EVT-DEMO-2026)
+Event: Gala Night — Barix Demo 2026 (EVT-DEMO-2026)
 Output: tools/out
 Files: demo-event.json (gitignored, contains demo key), demo-event-public.json, tickets.html
 Demo PIN: 2468
@@ -107,6 +109,16 @@ El servidor escucha en el puerto `8787` por defecto (modificable con `PORT`) y e
 | Check-in manual y deshacer exigen motivo; deshacer exige el PIN del supervisor; toda acción es auditada | `domain/src/test/.../DomainRulesTest.kt` |
 | La búsqueda ignora acentos y mayúsculas | `domain/src/test/.../DomainRulesTest.kt` |
 | Los colores mantienen contraste WCAG AA | `app/src/test/.../ContrastTest.kt` |
+
+## Verificar una exportación
+
+El código son los 8 primeros dígitos hexadecimales del SHA-256 del archivo sin su propia línea:
+
+```bash
+grep -v '^# integrity,' invitados.csv | sha256sum | cut -c1-8
+```
+
+Compare (sin distinguir mayúsculas e ignorando `BX-` y el guion) con la línea `# integrity`. Detecta ediciones; no es una firma, porque cualquiera puede recalcularlo.
 
 ## Pruebas
 
@@ -166,10 +178,10 @@ systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ./gradlew --no-dae
 - [docs/decisions.md](docs/decisions.md) — decisiones y referencias
 - [docs/revisao.md](docs/revisao.md) — informe de verificación y mediciones
 - [docs/progresso.md](docs/progresso.md) — registro de progreso y rutas de las capturas
-- [design/design-system.md](design/design-system.md) — sistema visual "Catraca"
+- [design/design-system.md](design/design-system.md) — sistema visual de Barix
 - [CHANGELOG.md](CHANGELOG.md) · [LEGAL.md](LEGAL.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - [site/index.html](site/index.html) — página estática de vitrina
 
 ## Licencia
 
-[MIT](LICENSE) © Portaria contributors
+[MIT](LICENSE) © Barix contributors

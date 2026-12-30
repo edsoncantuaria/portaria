@@ -25,8 +25,13 @@ android {
         }
     }
 
+    // O idioma é escolhido dentro do app: todos precisam estar instalados.
+    bundle {
+        language { enableSplit = false }
+    }
+
     androidResources {
-        localeFilters += listOf("en", "pt-rBR", "pt")
+        localeFilters += listOf("en", "es", "pt-rBR", "pt")
     }
 
     buildTypes {

@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import java.time.Instant
 
@@ -151,11 +152,63 @@ class CounterCalculatorTest {
 }
 
 class CsvExportTest {
+
+    private val issuer = CsvIssuer(
+        eventId = "EVT-DEMO-2026",
+        eventName = "Gala, Night",
+        gateId = "GATE-A",
+        issuedAt = Instant.parse("2026-03-14T21:42:00Z"),
+    )
+    private val guests = listOf(Guest("TCK-1", "Ana Souza", "ana@example.test", TicketType.VIP))
+
+    private fun codeLine(csv: String) = csv.lines().single { it.startsWith(AuditHash.LINE_PREFIX) }
+
+    @Test
+    fun `export carries the issuer header`() {
+        val csv = CsvExport.guestsCsv(issuer, guests, emptyList())
+
+        assertTrue(csv.startsWith("# issuer,Barix\n"))
+        assertTrue(csv.contains("# event,\"Gala, Night\",EVT-DEMO-2026\n"))
+        assertTrue(csv.contains("# gate,GATE-A\n"))
+        assertTrue(csv.contains("# issued_at,2026-03-14T21:42:00Z\n"))
+    }
+
+    @Test
+    fun `integrity code is recomputed from the file without its own line`() {
+        val csv = CsvExport.auditCsv(issuer, emptyList())
+        val code = codeLine(csv).removePrefix(AuditHash.LINE_PREFIX)
+
+        assertTrue(Regex("BX-[0-9A-F]{4}-[0-9A-F]{4}").matches(code))
+        assertEquals(code, AuditHash.code(csv.replace(codeLine(csv) + "\n", "")))
+    }
+
+    @Test
+    fun `integrity code is deterministic and changes with the content`() {
+        val first = CsvExport.guestsCsv(issuer, guests, emptyList())
+        val again = CsvExport.guestsCsv(issuer, guests, emptyList())
+        val edited = CsvExport.guestsCsv(issuer, guests.map { it.copy(name = "Ana Lima") }, emptyList())
+        val otherGate = CsvExport.guestsCsv(issuer.copy(gateId = "GATE-B"), guests, emptyList())
+
+        assertEquals(first, again)
+        assertNotEquals(codeLine(first), codeLine(edited))
+        assertNotEquals(codeLine(first), codeLine(otherGate))
+    }
+
+    @Test
+    fun `importing a list again only adds guests that are new`() {
+        val imported = listOf(
+            ImportedGuest("ana souza", "ANA@example.test", TicketType.VIP),
+            ImportedGuest("Bruno Lima", "bruno@example.test", TicketType.PISTA),
+            ImportedGuest("Bruno Lima", "bruno@example.test", TicketType.PISTA),
+        )
+
+        assertEquals(listOf("Bruno Lima"), CsvImport.newOnly(imported, guests).map { it.name })
+    }
     @Test
     fun `exports guests csv with header and escaping`() {
         val guests = listOf(Guest("TKT-1", "Ana, \"Júlia\"", "ana@example.test", TicketType.VIP))
-        val csv = CsvExport.guestsCsv(guests, emptyList())
-        assertTrue(csv.startsWith("ticket_id,name,email,type,state,entered_at,gate,operator"))
+        val csv = CsvExport.guestsCsv(issuer, guests, emptyList())
+        assertTrue(csv.contains("\nticket_id,name,email,type,state,entered_at,gate,operator\n"))
         assertTrue(csv.contains("\"Ana, \"\"Júlia\"\"\""))
         assertTrue(csv.contains("ABSENT"))
     }
@@ -165,7 +218,7 @@ class CsvExportTest {
         val records = listOf(
             ScanRecord("r1", "TKT-1", "EVT-DEMO-2026", "GATE-A", "op1", Instant.parse("2026-12-01T20:00:00Z"), ScanRecordType.ENTRY, ReadOutcome.VALID, ValidationReason.OK)
         )
-        val csv = CsvExport.auditCsv(records)
+        val csv = CsvExport.auditCsv(issuer, records)
         assertTrue(csv.contains("id,timestamp,action,ticket_id,gate,operator,outcome,reason,sync_status,note"))
         assertTrue(csv.contains("r1"))
         assertTrue(csv.contains("ENTRY"))

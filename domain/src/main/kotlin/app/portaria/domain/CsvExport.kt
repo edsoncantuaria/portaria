@@ -1,7 +1,17 @@
 package app.portaria.domain
 
+import java.time.Instant
+
+/** Who exported the file, written at the top of every CSV. */
+data class CsvIssuer(
+    val eventId: String,
+    val eventName: String,
+    val gateId: String,
+    val issuedAt: Instant,
+)
+
 object CsvExport {
-    fun guestsCsv(guests: List<Guest>, records: List<ScanRecord>): String {
+    fun guestsCsv(issuer: CsvIssuer, guests: List<Guest>, records: List<ScanRecord>): String {
         val header = listOf("ticket_id", "name", "email", "type", "state", "entered_at", "gate", "operator")
         val rows = guests.sortedBy { it.name.lowercase() }.map { guest ->
             val entry = EntryStateResolver.activeEntry(records, guest.ticketId)
@@ -22,10 +32,10 @@ object CsvExport {
                 entry?.operator ?: "",
             )
         }
-        return buildCsv(header, rows)
+        return buildCsv(issuer, header, rows)
     }
 
-    fun auditCsv(records: List<ScanRecord>): String {
+    fun auditCsv(issuer: CsvIssuer, records: List<ScanRecord>): String {
         val header = listOf("id", "timestamp", "action", "ticket_id", "gate", "operator", "outcome", "reason", "sync_status", "note")
         val rows = records.sortedWith(compareBy<ScanRecord> { it.timestamp }.thenBy { it.id }).map { r ->
             listOf(
@@ -41,17 +51,24 @@ object CsvExport {
                 r.note ?: "",
             )
         }
-        return buildCsv(header, rows)
+        return buildCsv(issuer, header, rows)
     }
 
-    private fun buildCsv(header: List<String>, rows: List<List<String>>): String {
-        val sb = StringBuilder()
-        sb.appendLine(header.joinToString(",") { escape(it) })
-        for (row in rows) {
-            sb.appendLine(row.joinToString(",") { escape(it) })
-        }
-        return sb.toString()
+    private fun buildCsv(issuer: CsvIssuer, header: List<String>, rows: List<List<String>>): String {
+        val preamble = lines(
+            listOf(
+                listOf("# issuer", "Barix"),
+                listOf("# event", issuer.eventName, issuer.eventId),
+                listOf("# gate", issuer.gateId),
+                listOf("# issued_at", issuer.issuedAt.toString()),
+            )
+        )
+        val table = lines(listOf(header) + rows)
+        return preamble + AuditHash.LINE_PREFIX + AuditHash.code(preamble + table) + "\n" + table
     }
+
+    private fun lines(rows: List<List<String>>): String =
+        rows.joinToString("") { row -> row.joinToString(",") { escape(it) } + "\n" }
 
     private fun escape(value: String): String {
         val needsQuote = value.contains(',') || value.contains('"') || value.contains('\n') || value.contains('\r')

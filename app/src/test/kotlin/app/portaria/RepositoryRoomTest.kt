@@ -75,6 +75,23 @@ class RepositoryRoomTest {
     }
 
     @Test
+    fun importAddsOnlyNewGuestsToTheActiveEvent() = runBlocking {
+        login()
+        val before = repo.observeGuests(SimulatedRemote.EVENT_ID).first().size
+        val rows = listOf(
+            app.portaria.domain.ImportedGuest("Zoe Import", "zoe@example.test", app.portaria.domain.TicketType.VIP),
+        )
+
+        assertEquals(1, repo.importGuests(rows))
+        assertEquals(0, repo.importGuests(rows))
+        assertEquals(before + 1, repo.observeGuests(SimulatedRemote.EVENT_ID).first().size)
+
+        repo.setEventClosed(SimulatedRemote.EVENT_ID, true)
+        val more = listOf(rows.first().copy(name = "Yan Import", email = "yan@example.test"))
+        assertEquals(0, repo.importGuests(more))
+    }
+
+    @Test
     fun loginSeedsGuests() = runBlocking {
         login()
         val guests = repo.observeGuests(SimulatedRemote.EVENT_ID).first()

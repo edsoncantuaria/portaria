@@ -42,7 +42,7 @@ function makeGuests(count) {
 async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   const eventId = 'EVT-DEMO-2026';
-  const eventName = 'Encontro Demo Portaria 2026';
+  const eventName = 'Gala Night — Barix Demo 2026';
   // Fictional demo key derived from demo PIN; written only to gitignored out/ for local demo.
   const demoPin = '2468';
   const key = deriveDemoKey(demoPin);

@@ -218,6 +218,10 @@ class MainViewModel(private val repo: AppGateway) : ViewModel() {
         }
     }
 
+    fun importGuests(guests: List<ImportedGuest>, onDone: (Int) -> Unit) {
+        viewModelScope.launch { onDone(repo.importGuests(guests)) }
+    }
+
     fun setEventClosed(eventId: String, closed: Boolean) {
         viewModelScope.launch { repo.setEventClosed(eventId, closed) }
     }

@@ -1,51 +1,51 @@
-# Portaria — Direção "Catraca"
+# Barix — Industrial Graphite + Sky Signal / Deep Cerulean
 
-Conceito: a catraca da entrada. Industrial, noturno, legível a 1 metro
-com o celular na mão e a fila andando.
+A gate console: read at arm's length, at night, with a queue waiting.
 
-## Paleta
+## Palette
 
-| Papel | Escuro (padrão) | Claro (opcional) |
+| Role | Dark (default) | Light |
 | --- | --- | --- |
-| Fundo | `#121216` grafite-noite | `#F5F2EA` papel |
-| Superfície | `#1B1B21` | `#FFFFFF` |
-| Hairline | `#2E2E38` | `#D8D2C4` |
-| Texto | `#F5F2EA` osso | `#121216` tinta |
-| Secundário | `#A7A7B3` | `#4A4A55` |
-| **Ação (única)** | **`#FFC800` amarelo-sinal** | `#E0A800` |
-| Válido (só veredito) | `#2BD96B` | `#117A37` |
-| Já usado (só veredito) | `#FFB020` | `#8F5B00` |
-| Inválido (só veredito) | `#FF5252` | `#C42020` |
+| Background | `#0B0E13` | `#F6F8FA` |
+| Surface | `#141922` | `#FFFFFF` |
+| Recess | `#1C2330` | `#ECF0F5` |
+| Hairline | `#283244` | `#D3DCE6` |
+| Text | `#F3F6FA` | `#0F172A` |
+| Secondary | `#9AA6B8` | `#475569` |
+| Action | `#0EA5E9` | `#0369A1` |
+| Valid (verdict only) | `#22C55E` | `#15803D` |
+| Already used (verdict only) | `#F59E0B` | `#B45309` |
+| Invalid (verdict only) | `#EF4444` | `#B91C1C` |
 
-Regras: amarelo é a única cor de ação (botão primário, foco, seleção,
-barra de ocupação, pico da curva). Verde/âmbar/vermelho aparecem só
-como veredito. Faixa zebrada 45° amarelo/preto é reservada
-exclusivamente ao estado offline.
+Contrast is checked by `ContrastTest`.
 
-## Tipografia (embutida, 100% offline)
+## Type
 
-- **Saira** 400/600/700 — nomes, corpo e controles.
-- **Saira Condensed** 700 — palavra do veredito, odômetro, títulos.
-- **Spline Sans Mono** 400/600 — códigos `PTR1`, horários, rótulos.
+- Saira Condensed 700: verdicts and titles.
+- Saira 400/600/700: body and controls.
+- Spline Sans Mono 400/600 with tabular figures: codes, counters, times, badges.
 
-## Forma e movimento
+All embedded; no CDN.
 
-- Cantos retos (0px), bordas estruturais de 1–2px, sem sombra suave,
-  sem gradiente, sem pílula.
-- Contador odômetro com pulso curto ao registrar entrada.
-- Veredito como carimbo: `scale 1,06 → 1` em 180ms, barra amarela de
-  fechamento automático em 2,5s (válido); toque ou "Próximo da fila"
-  fecha na hora. Modo Expresso: válido vira flash compacto no topo.
-- Linha de leitura amarela varrendo o retículo; fita de recentes
-  abaixo do viewfinder.
-- Respeita redução de movimento do sistema (escala de animação zero).
-- Veredito nunca é comunicado só por cor: palavra gigante + ícone +
-  som e vibração distintos por resultado.
+## Form, icons, motion
 
-## Navegação
+- Radius 3–4dp, 1dp hairlines, no shadows.
+- One icon family drawn on a 24 grid with 1.75 stroke (`ui/Icons.kt`).
+- Mark: turnstile post and arms (`ic_barix_mark.xml`, `site/favicon.svg`).
+- 160–220ms, only alpha, scale and translation; a 2dp filament marks the active tab. System reduced motion turns it off.
+- A verdict is never color alone: word, icon, sound and vibration.
 
-Tab bar inferior: **Escanear · Lista · Relatório · Ajustes**. Topo com
-evento atual, portaria e selo de sync (`ONLINE · N PEND.` / zebra
-quando offline). Menu ≡ abre **Meus eventos** (ativo, encerrados,
-novo evento em 3 passos). Histórico/auditoria a partir do Relatório
-e da fita de recentes; Sync pelo selo do topo.
+## Navigation
+
+Top bar (event, gate, occupancy, `OFFLINE · N PENDING` badge opening Sync) and four fixed tabs: Scan, List, Report, Settings. One scroll per area; creating things is a top action, never a form at the end of a list.
+
+## Fingerprint
+
+| Dimension | Barix |
+| --- | --- |
+| Layout | Operational console; proof-first landing with an interactive turnstile and a conflict matrix |
+| Type | Saira Condensed + Saira + Spline Sans Mono |
+| Color/field | Blue-graphite field, sky blue action |
+| Form | 3–4px radius, hairlines, 1.75 stroke icons |
+| Navigation | Status bar with sync badge + four tabs with top filament; sticky blurred bar on the web |
+| Motion | Reading beam and verdict entry |

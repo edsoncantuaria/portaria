@@ -2,7 +2,7 @@
 
 ## Privacidade
 
-O Portaria é um aplicativo de demonstração. Nesta versão:
+O Barix é um aplicativo de demonstração. Nesta versão:
 
 - Não coleta nem envia dados pessoais para servidores externos.
 - Os dados de convidados e leituras ficam armazenados localmente no aparelho (Room/DataStore).

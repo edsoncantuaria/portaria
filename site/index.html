@@ -1,61 +1,122 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portaria — o QR decide na hora, mesmo sem internet</title>
-<meta name="description" content="App Android para controle de entrada em eventos: lê o QR do ingresso, decide offline se é válido, já usado ou inválido e sincroniza quando a rede volta.">
-<link rel="canonical" href="/">
-<meta property="og:title" content="Portaria — controle de entrada offline">
-<meta property="og:description" content="Válido, já usado ou inválido em um toque. Duas portarias offline, conflito resolvido na sincronização.">
+<meta name="theme-color" content="#0B0E13">
+<title>Barix — offline ticket check-in for event gates</title>
+<meta name="description" content="Android app that verifies signed QR tickets offline: valid, already used or invalid, with a local queue that syncs when the network returns.">
+<meta property="og:title" content="Barix — offline ticket check-in">
+<meta property="og:description" content="Signed QR tickets verified on the device. Gate conflicts resolved by a fixed rule at sync.">
+<meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0e11'/%3E%3Crect x='5' y='10' width='22' height='12' fill='%2322c55e'/%3E%3C/svg%3E">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="topo"><span class="marca">PORTARIA</span><a class="ghost" href="https://github.com/edsoncantuaria/portaria">Código</a></header>
-<main>
-  <section class="hero">
-    <p class="rotulo">APP ANDROID · ENTRADA DE EVENTOS</p>
-    <h1>O QR decide na hora, mesmo sem internet.</h1>
-    <p class="lead">A pessoa na porta aponta a câmera. O app diz se o ingresso é válido, já foi usado (e onde) ou é inválido (e por quê). As leituras ficam na fila e sincronizam quando a rede volta.</p>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top"><img src="favicon.svg" width="28" height="28" alt="">BARIX</a>
+    <nav aria-label="Sections" data-i18n-aria="nav_label">
+      <a href="#verdict" data-i18n="nav_verdict">Verdict</a>
+      <a href="#matrix" data-i18n="nav_matrix">Conflict Matrix</a>
+      <a href="#screens" data-i18n="nav_screens">Screens</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang_label">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="pt" aria-pressed="false">PT</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+    <a class="btn small" href="https://github.com/edsoncantuaria/portaria" data-i18n="cta">Source &amp; APK</a>
+  </div>
+</header>
 
-    <div class="gate" id="gate" data-estado="valido" aria-live="polite">
-      <div class="painel" id="painel">
-        <span class="icone" aria-hidden="true"></span>
-        <span class="titulo" id="titulo">ENTRADA LIBERADA</span>
-      </div>
-      <div class="linha-scan" aria-hidden="true"></div>
-      <div class="info">
-        <b id="nome">Ana Souza</b>
-        <span id="detalhe">VIP · TCK-00042</span>
+<main id="top">
+  <section class="wrap proof" id="verdict">
+    <p class="eyebrow" data-i18n="eyebrow">ANDROID · EVENT GATES</p>
+    <h1 data-i18n="h1">The gate decides without a network.</h1>
+    <p class="lead" data-i18n="lead">Barix verifies the signed QR on the device and answers valid, already used or invalid. Scans wait in a queue and sync when the connection returns.</p>
+
+    <div class="console" id="console" data-state="valid">
+      <p class="status"><span>OFFLINE · HMAC-SHA256 · &lt;12ms</span><span data-i18n="simulated">SIMULATED</span></p>
+      <div class="console-body">
+        <div class="keys" role="group" aria-label="Simulate a scan" data-i18n-aria="sim_label">
+          <button type="button" data-go="valid" aria-pressed="true" data-i18n="sim_valid">Valid ticket</button>
+          <button type="button" data-go="used" aria-pressed="false" data-i18n="sim_used">Already used (Gate B · 20:14)</button>
+          <button type="button" data-go="tampered" aria-pressed="false" data-i18n="sim_tampered">Tampered QR</button>
+        </div>
+        <div class="screen">
+          <div class="beam" aria-hidden="true"></div>
+          <div class="verdict" id="panel" role="status">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path class="i-valid" d="M9 25l10 10 20-22"/>
+              <g class="i-used"><circle cx="24" cy="24" r="17"/><path d="M24 14v11h8"/></g>
+              <path class="i-tampered" d="M12 12l24 24M36 12L12 36"/>
+            </svg>
+            <strong id="v-title">ENTRY ALLOWED</strong>
+          </div>
+          <dl class="detail">
+            <dt id="v-name">Ana Souza</dt>
+            <dd id="v-meta">VIP · TCK-00042</dd>
+            <dd id="v-note">Signature verified. Entry queued for sync.</dd>
+          </dl>
+        </div>
       </div>
     </div>
-    <div class="botoes" role="group" aria-label="Simular leitura">
-      <button type="button" data-ir="valido">Ingresso novo</button>
-      <button type="button" data-ir="usado">Segunda leitura</button>
-      <button type="button" data-ir="invalido">QR adulterado</button>
+    <p class="foot" data-i18n="latency_note">Browser simulation with fictional data. The time figure refers to the signature check, not camera capture, and has not been benchmarked on a device.</p>
+  </section>
+
+  <section class="wrap block" id="matrix">
+    <h2 data-i18n="matrix_h">Two Offline Gates · Conflict Matrix</h2>
+    <p class="sub" data-i18n="matrix_p">Two disconnected gates cannot see each other: both admit the same QR. At sync, a fixed rule picks one entry and keeps the other on record.</p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="matrix-cap">
+      <table>
+        <caption id="matrix-cap" class="sr" data-i18n="matrix_cap">Same ticket read by two offline gates</caption>
+        <thead><tr><th scope="col" data-i18n="col_step">Step</th><th scope="col" data-i18n="gate_a">Gate A</th><th scope="col" data-i18n="gate_b">Gate B</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-i18n="row_read">Reads TCK-00042</th><td class="num">20:14:05</td><td class="num">20:14:41</td></tr>
+          <tr><th scope="row" data-i18n="row_offline">Verdict while offline</th><td><span class="tag ok" data-i18n="allowed">ALLOWED</span></td><td><span class="tag ok" data-i18n="allowed">ALLOWED</span></td></tr>
+          <tr><th scope="row" data-i18n="row_rule">Tie-break</th><td colspan="2" data-i18n="rule">Earliest timestamp, then gate ID, then record ID</td></tr>
+          <tr><th scope="row" data-i18n="row_after">After sync</th><td><span class="tag ok">ENTERED</span></td><td><span class="tag warn">DUPLICATE_LATE</span></td></tr>
+          <tr><th scope="row" data-i18n="row_audit">Audit CSV</th><td data-i18n="audit_a">Entry counted once</td><td data-i18n="audit_b">Kept, flagged, not counted</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <section class="fatos revela">
-    <div><b>Offline de verdade</b><span>Assinatura HMAC-SHA256 verificada no aparelho. Sem servidor para decidir.</span></div>
-    <div><b>Duas portarias, um vencedor</b><span>Se duas leem o mesmo ingresso offline, vence o menor horário; a outra vira duplicada tardia, preservada na auditoria.</span></div>
-    <div><b>Decisão humana tem rastro</b><span>Check-in manual e desfazer exigem motivo; desfazer exige PIN de supervisor.</span></div>
+  <section class="wrap block" id="trail">
+    <h2 data-i18n="trail_h">Human Decisions Leave a Trail</h2>
+    <div class="trail">
+      <article><h3 data-i18n="t1_h">Manual check-in with a reason</h3><p data-i18n="t1_p">Admitting from the list requires a written reason, stored with operator, gate and time.</p><code>MANUAL_CHECKIN</code></article>
+      <article><h3 data-i18n="t2_h">Supervisor PIN on undo</h3><p data-i18n="t2_p">Reverting an entry asks for the supervisor PIN and a reason. The original record stays.</p><code>MANUAL_UNDO</code></article>
+      <article><h3 data-i18n="t3_h">Verifiable CSV audit hash</h3><p data-i18n="t3_p">Exports carry event, gate, time and a SHA-256 short code that changes when the file is edited. It is not a signature.</p><code>BX-XXXX-XXXX</code></article>
+    </div>
   </section>
 
-  <section class="telas revela">
-    <img src="result_valid.png" width="360" height="800" alt="Resultado verde: entrada liberada para Ana Souza, VIP" loading="lazy">
-    <img src="result_already_used.png" width="360" height="800" alt="Resultado âmbar: já usado, lido às 21:42 na Portaria B" loading="lazy">
-    <img src="result_invalid.png" width="360" height="800" alt="Resultado vermelho: ingresso inválido com o motivo" loading="lazy">
+  <section class="wrap block" id="screens">
+    <h2 id="screens-h" data-i18n="screens_h">Screens</h2>
+    <p class="sub" data-i18n="screens_p">Captured from the app's screenshot tests with fictional guests. The camera area is a placeholder.</p>
+    <div class="shots" tabindex="0" role="region" aria-labelledby="screens-h">
+      <figure><img src="scan_en_dark_100.png" width="360" height="800" loading="lazy" alt="Scan screen, dark theme" data-i18n-alt="s1"><figcaption data-i18n="s1">Scan screen, dark theme</figcaption></figure>
+      <figure><img src="result_valid.png" width="360" height="800" loading="lazy" alt="Green verdict: entry allowed" data-i18n-alt="s2"><figcaption data-i18n="s2">Green verdict: entry allowed</figcaption></figure>
+      <figure><img src="result_already_used.png" width="360" height="800" loading="lazy" alt="Amber verdict: already used" data-i18n-alt="s3"><figcaption data-i18n="s3">Amber verdict: already used</figcaption></figure>
+      <figure><img src="result_invalid.png" width="360" height="800" loading="lazy" alt="Red verdict: invalid ticket" data-i18n-alt="s4"><figcaption data-i18n="s4">Red verdict: invalid ticket</figcaption></figure>
+      <figure><img src="list_en_light_100.png" width="360" height="800" loading="lazy" alt="Guest list, light theme" data-i18n-alt="s5"><figcaption data-i18n="s5">Guest list, light theme</figcaption></figure>
+    </div>
   </section>
 
-  <section class="nao revela">
-    <h2>O que a Portaria não é</h2>
-    <p>É uma demonstração com dados fictícios. Não integra com bilheteria real, pagamento ou emissão de ingresso, e ainda não foi medida em câmera real de evento.</p>
+  <section class="band">
+    <div class="wrap band-in">
+      <div>
+        <h2 data-i18n="final_h">Build it and open the gate.</h2>
+        <p data-i18n="final_p">MIT-licensed demo. No ticketing or payment integration.</p>
+      </div>
+      <a class="btn" href="https://github.com/edsoncantuaria/portaria" data-i18n="cta">Source &amp; APK</a>
+    </div>
   </section>
 </main>
-<footer>Licença MIT · demonstração · <a href="https://edsondev.com.br">edsondev.com.br</a></footer>
+<footer class="wrap">Barix · MIT · <a href="https://edsondev.com.br">edsondev.com.br</a></footer>
 <script src="site.js"></script>
 </body>
 </html>

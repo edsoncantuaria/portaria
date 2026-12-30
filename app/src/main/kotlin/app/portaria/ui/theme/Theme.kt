@@ -1,6 +1,6 @@
 package app.portaria.ui.theme
 
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -16,11 +16,12 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.portaria.R
 
-// Direção "Catraca": Saira (interface), Saira Condensed (impacto/odômetro)
-// e Spline Sans Mono (códigos PTR1, horários, rótulos). 100% offline.
+// Barix: Saira (interface), Saira Condensed (vereditos e títulos) e
+// Spline Sans Mono (códigos PTR1, horários, contadores). 100% offline.
 val Saira = FontFamily(
     Font(R.font.saira_regular, FontWeight.Normal),
     Font(R.font.saira_semibold, FontWeight.SemiBold),
@@ -35,17 +36,21 @@ val SplineSansMono = FontFamily(
 )
 
 /**
- * Paleta Catraca. Amarelo-sinal é a ÚNICA cor de ação; verde/âmbar/vermelho
- * aparecem só como veredito (válido / já usado / inválido).
+ * Industrial graphite with a single action color (sky signal at night, deep
+ * cerulean by day). Green, amber and red are reserved for verdicts and always
+ * come with a word and an icon.
  */
 data class PortariaColors(
-    val asphalt: Color,
-    val slate: Color,
-    val hairline: Color,
-    val bone: Color,
-    val secondary: Color,
-    val action: Color,
-    val onAction: Color,
+    val bg: Color,
+    val surface: Color,
+    val recess: Color,
+    val line: Color,
+    val ink: Color,
+    val ink2: Color,
+    val accent: Color,
+    val accentDeep: Color,
+    val accentSoft: Color,
+    val onAccent: Color,
     val valid: Color,
     val validOnFilled: Color,
     val warning: Color,
@@ -55,34 +60,40 @@ data class PortariaColors(
 )
 
 val DarkPortariaColors = PortariaColors(
-    asphalt = Color(0xFF121216),
-    slate = Color(0xFF1B1B21),
-    hairline = Color(0xFF2E2E38),
-    bone = Color(0xFFF5F2EA),
-    secondary = Color(0xFFA7A7B3),
-    action = Color(0xFFFFC800),
-    onAction = Color(0xFF121216),
-    valid = Color(0xFF2BD96B),
-    validOnFilled = Color(0xFF121216),
-    warning = Color(0xFFFFB020),
-    invalid = Color(0xFFFF5252),
-    invalidText = Color(0xFFFF5252),
+    bg = Color(0xFF0B0E13),
+    surface = Color(0xFF141922),
+    recess = Color(0xFF1C2330),
+    line = Color(0xFF283244),
+    ink = Color(0xFFF3F6FA),
+    ink2 = Color(0xFF9AA6B8),
+    accent = Color(0xFF0EA5E9),
+    accentDeep = Color(0xFF38BDF8),
+    accentSoft = Color(0xFF0E293B),
+    onAccent = Color(0xFF0B0E13),
+    valid = Color(0xFF22C55E),
+    validOnFilled = Color(0xFF0B0E13),
+    warning = Color(0xFFF59E0B),
+    invalid = Color(0xFFEF4444),
+    invalidText = Color(0xFFEF4444),
     isDark = true,
 )
 
 val LightPortariaColors = PortariaColors(
-    asphalt = Color(0xFFF5F2EA),
-    slate = Color(0xFFFFFFFF),
-    hairline = Color(0xFFD8D2C4),
-    bone = Color(0xFF121216),
-    secondary = Color(0xFF4A4A55),
-    action = Color(0xFFE0A800),
-    onAction = Color(0xFF121216),
-    valid = Color(0xFF117A37),
+    bg = Color(0xFFF6F8FA),
+    surface = Color(0xFFFFFFFF),
+    recess = Color(0xFFECF0F5),
+    line = Color(0xFFD3DCE6),
+    ink = Color(0xFF0F172A),
+    ink2 = Color(0xFF475569),
+    accent = Color(0xFF0369A1),
+    accentDeep = Color(0xFF075985),
+    accentSoft = Color(0xFFE0F2FE),
+    onAccent = Color(0xFFFFFFFF),
+    valid = Color(0xFF15803D),
     validOnFilled = Color(0xFFFFFFFF),
-    warning = Color(0xFF8F5B00),
-    invalid = Color(0xFFC42020),
-    invalidText = Color(0xFFC42020),
+    warning = Color(0xFFB45309),
+    invalid = Color(0xFFB91C1C),
+    invalidText = Color(0xFFB91C1C),
     isDark = false,
 )
 
@@ -94,54 +105,56 @@ object PortariaTheme {
 }
 
 private fun darkScheme(c: PortariaColors) = darkColorScheme(
-    primary = c.action,
-    onPrimary = c.onAction,
-    background = c.asphalt,
-    onBackground = c.bone,
-    surface = c.slate,
-    onSurface = c.bone,
-    secondary = c.action,
-    onSecondary = c.onAction,
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    background = c.bg,
+    onBackground = c.ink,
+    surface = c.surface,
+    onSurface = c.ink,
+    secondary = c.accent,
+    onSecondary = c.onAccent,
     error = c.invalid,
-    onError = c.asphalt,
-    outline = c.hairline,
+    onError = c.bg,
+    outline = c.line,
 )
 
 private fun lightScheme(c: PortariaColors) = lightColorScheme(
-    primary = c.action,
-    onPrimary = c.onAction,
-    background = c.asphalt,
-    onBackground = c.bone,
-    surface = c.slate,
-    onSurface = c.bone,
-    secondary = c.action,
-    onSecondary = c.onAction,
+    primary = c.accent,
+    onPrimary = c.onAccent,
+    background = c.bg,
+    onBackground = c.ink,
+    surface = c.surface,
+    onSurface = c.ink,
+    secondary = c.accent,
+    onSecondary = c.onAccent,
     error = c.invalid,
-    onError = c.slate,
-    outline = c.hairline,
+    onError = c.surface,
+    outline = c.line,
 )
 
-// Cantos retos: a catraca não tem pílulas nem sombras suaves.
+// Régua de raios: 3dp em selos, 4dp em botões, campos, cards e painéis.
 val PortariaShapes = Shapes(
-    extraSmall = CutCornerShape(0),
-    small = CutCornerShape(0),
-    medium = CutCornerShape(0),
-    large = CutCornerShape(0),
-    extraLarge = CutCornerShape(0),
+    extraSmall = RoundedCornerShape(3.dp),
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(4.dp),
+    large = RoundedCornerShape(4.dp),
+    extraLarge = RoundedCornerShape(4.dp),
 )
+
+private const val TABULAR = "tnum"
 
 val PortariaTypography = Typography(
     displayLarge = TextStyle(fontFamily = SairaCondensed, fontWeight = FontWeight.Bold, fontSize = 72.sp, lineHeight = 74.sp),
-    displayMedium = TextStyle(fontFamily = SairaCondensed, fontWeight = FontWeight.Bold, fontSize = 56.sp, lineHeight = 58.sp),
+    displayMedium = TextStyle(fontFamily = SplineSansMono, fontWeight = FontWeight.SemiBold, fontSize = 44.sp, lineHeight = 50.sp, fontFeatureSettings = TABULAR),
     headlineLarge = TextStyle(fontFamily = SairaCondensed, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 46.sp),
     headlineMedium = TextStyle(fontFamily = SairaCondensed, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 34.sp),
-    titleLarge = TextStyle(fontFamily = Saira, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 27.sp),
+    titleLarge = TextStyle(fontFamily = SairaCondensed, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp),
     titleMedium = TextStyle(fontFamily = Saira, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 23.sp),
     bodyLarge = TextStyle(fontFamily = Saira, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 22.sp),
     bodyMedium = TextStyle(fontFamily = Saira, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 19.sp),
     labelLarge = TextStyle(fontFamily = Saira, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 19.sp),
-    labelMedium = TextStyle(fontFamily = SplineSansMono, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp),
-    labelSmall = TextStyle(fontFamily = SplineSansMono, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 14.sp),
+    labelMedium = TextStyle(fontFamily = SplineSansMono, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, fontFeatureSettings = TABULAR),
+    labelSmall = TextStyle(fontFamily = SplineSansMono, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 14.sp, fontFeatureSettings = TABULAR),
 )
 
 @Composable

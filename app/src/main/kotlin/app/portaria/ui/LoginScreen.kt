@@ -1,5 +1,6 @@
 package app.portaria.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,7 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -68,24 +70,24 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(c.asphalt)
+            .background(c.bg)
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier.size(40.dp).background(c.action),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("PT", style = MaterialTheme.typography.labelLarge, color = c.onAction)
-            }
+            Image(
+                painter = painterResource(R.drawable.ic_barix_mark),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp),
+                colorFilter = ColorFilter.tint(c.accent),
+            )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.login_title), style = MaterialTheme.typography.titleLarge, color = c.bone)
+                Text(stringResource(R.string.login_title), style = MaterialTheme.typography.titleLarge, color = c.ink)
                 Text(
                     stringResource(R.string.login_access).uppercase(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = c.secondary,
+                    color = c.ink2,
                 )
             }
             InfoButton(
@@ -94,9 +96,9 @@ fun LoginScreen(
             )
         }
         Spacer(Modifier.height(28.dp))
-        Text(stringResource(R.string.login_headline), style = MaterialTheme.typography.headlineLarge, color = c.bone)
+        Text(stringResource(R.string.login_headline), style = MaterialTheme.typography.headlineLarge, color = c.ink)
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.login_subtitle), style = MaterialTheme.typography.bodyLarge, color = c.secondary)
+        Text(stringResource(R.string.login_subtitle), style = MaterialTheme.typography.bodyLarge, color = c.ink2)
         Spacer(Modifier.height(24.dp))
 
         FieldLabel(stringResource(R.string.login_gate_active))
@@ -125,11 +127,11 @@ fun LoginScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FieldLabel(stringResource(R.string.login_pin_label_demo))
+            FieldLabel(stringResource(R.string.login_pin_label))
             Text(
                 stringResource(R.string.login_pin_count, pin.length),
                 style = MaterialTheme.typography.labelMedium,
-                color = c.secondary,
+                color = c.ink2,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -138,12 +140,12 @@ fun LoginScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp)
-                        .border(1.dp, if (index < pin.length) c.action else c.hairline, RectangleShape)
-                        .background(c.slate),
+                        .border(1.dp, if (index < pin.length) c.accent else c.line, MaterialTheme.shapes.small)
+                        .background(c.surface),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (index < pin.length) {
-                        Box(Modifier.size(12.dp).background(c.bone))
+                        Box(Modifier.size(12.dp).background(c.ink))
                     }
                 }
             }
@@ -185,8 +187,7 @@ private fun GateChoice(label: String, selected: Boolean, modifier: Modifier = Mo
     Box(
         modifier = modifier
             .heightIn(min = 56.dp)
-            .border(1.dp, if (selected) c.action else c.hairline, RectangleShape)
-            .background(c.slate)
+            .panel(if (selected) c.accent else c.line, c.surface)
             .clickable(onClick = onClick)
             .semantics { role = Role.Button },
         contentAlignment = Alignment.Center,
@@ -194,7 +195,7 @@ private fun GateChoice(label: String, selected: Boolean, modifier: Modifier = Mo
         Text(
             label.uppercase(),
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) c.action else c.secondary,
+            color = if (selected) c.accent else c.ink2,
         )
     }
 }
@@ -219,14 +220,15 @@ private fun PinKeypad(onDigit: (String) -> Unit, onBackspace: () -> Unit, onForg
             KeypadKey(
                 text = stringResource(R.string.login_forgot_short),
                 modifier = Modifier.weight(1f),
-                textColor = c.action,
+                textColor = c.accent,
                 small = true,
             ) { onForgot() }
             KeypadKey(text = "0", modifier = Modifier.weight(1f)) { onDigit("0") }
             KeypadKey(
-                text = "⌫",
+                text = "",
                 modifier = Modifier.weight(1f),
                 contentDescription = stringResource(R.string.cd_backspace),
+                icon = { IconBackspace(c.ink) },
             ) { onBackspace() }
         }
     }
@@ -239,14 +241,14 @@ private fun KeypadKey(
     textColor: androidx.compose.ui.graphics.Color? = null,
     small: Boolean = false,
     contentDescription: String? = null,
+    icon: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val c = PortariaTheme.colors
     Box(
         modifier = modifier
             .heightIn(min = 60.dp)
-            .border(1.dp, c.hairline, RectangleShape)
-            .background(c.slate)
+            .panel(c.line, c.surface)
             .clickable(onClick = onClick)
             .semantics {
                 role = Role.Button
@@ -254,10 +256,10 @@ private fun KeypadKey(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        if (icon != null) icon() else Text(
             text,
             style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleLarge,
-            color = textColor ?: c.bone,
+            color = textColor ?: c.ink,
             textAlign = TextAlign.Center,
         )
     }
@@ -275,17 +277,17 @@ private fun ForgotPinDialog(
     val errText = stringResource(R.string.undo_error_pin)
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = c.slate,
-        shape = RectangleShape,
+        containerColor = c.surface,
+        shape = MaterialTheme.shapes.small,
         title = {
-            Text(stringResource(R.string.login_forgot_title), style = MaterialTheme.typography.titleLarge, color = c.bone)
+            Text(stringResource(R.string.login_forgot_title), style = MaterialTheme.typography.titleLarge, color = c.ink)
         },
         text = {
             Column {
                 Text(
                     stringResource(R.string.login_forgot_body),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = c.secondary,
+                    color = c.ink2,
                 )
                 Spacer(Modifier.height(16.dp))
                 PortariaTextField(
@@ -297,7 +299,7 @@ private fun ForgotPinDialog(
                 )
                 if (message != null) {
                     Spacer(Modifier.height(10.dp))
-                    Text(message!!, style = MaterialTheme.typography.bodyMedium, color = c.bone)
+                    Text(message!!, style = MaterialTheme.typography.bodyMedium, color = c.ink)
                 }
             }
         },
@@ -305,12 +307,12 @@ private fun ForgotPinDialog(
             TextButton(onClick = {
                 onResetPin(supervisorPin) { ok -> message = if (ok) okText else errText }
             }) {
-                Text(stringResource(R.string.login_forgot_reset).uppercase(), color = c.action)
+                Text(stringResource(R.string.login_forgot_reset).uppercase(), color = c.accent)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_close).uppercase(), color = c.secondary)
+                Text(stringResource(R.string.action_close).uppercase(), color = c.ink2)
             }
         },
     )

@@ -20,18 +20,17 @@ class ScanScreenUiTest {
     }
 
     @Test
-    fun counterAndOfflineStampStringsFormatCorrectly() {
-        val s = strings()
-        assertEquals("128 DE 240", (s["scan_counter"] ?: "").replace("%1\$d", "128").replace("%2\$d", "240"))
-        assertEquals("OFFLINE · %1\$d PENDENTES", s["scan_sync_offline"])
-        assertEquals("OFFLINE · 7 PENDENTES", (s["scan_sync_offline"] ?: "").replace("%1\$d", "7"))
-        assertEquals("SINCRONIZADO", s["scan_sync_synced"])
+    fun offlineSealShowsPendingCountInEveryLanguage() {
+        fun seal(locale: String) = (strings(locale)["seal_offline"] ?: "").replace("%1\$d", "7")
+        assertEquals("OFFLINE · 7 PENDING", seal("values"))
+        assertEquals("OFFLINE · 7 PENDENTES", seal("values-pt-rBR"))
+        assertEquals("OFFLINE · 7 PENDIENTES", seal("values-es"))
     }
 
     @Test
     fun cameraPermissionStringsExist() {
         val s = strings()
-        assertTrue((s["scan_camera_permission_title"] ?: "").contains("CÂMERA"))
-        assertTrue((s["scan_camera_permission_button"] ?: "").contains("PERMITIR"))
+        assertTrue((s["scan_camera_permission_title"] ?: "").contains("CAMERA"))
+        assertTrue((s["scan_camera_permission_button"] ?: "").contains("ALLOW"))
     }
 }

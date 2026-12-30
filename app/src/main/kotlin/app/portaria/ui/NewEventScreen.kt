@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -93,7 +92,7 @@ fun NewEventScreen(
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.bg)) {
         ScreenHeader(
             title = stringResource(R.string.new_event_title),
             subtitle = stringResource(R.string.new_event_step, step),
@@ -111,7 +110,7 @@ fun NewEventScreen(
                         Modifier
                             .weight(1f)
                             .height(4.dp)
-                            .background(if (index < step) c.action else c.hairline)
+                            .background(if (index < step) c.accent else c.line)
                     )
                 }
             }
@@ -119,7 +118,7 @@ fun NewEventScreen(
 
             when (step) {
                 1 -> {
-                    Text(stringResource(R.string.new_event_step1), style = MaterialTheme.typography.titleLarge, color = c.bone)
+                    Text(stringResource(R.string.new_event_step1), style = MaterialTheme.typography.titleLarge, color = c.ink)
                     Spacer(Modifier.height(16.dp))
                     FieldLabel(stringResource(R.string.new_event_name))
                     PortariaTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.new_event_name_hint))
@@ -149,9 +148,9 @@ fun NewEventScreen(
                     }
                 }
                 2 -> {
-                    Text(stringResource(R.string.new_event_step2), style = MaterialTheme.typography.titleLarge, color = c.bone)
+                    Text(stringResource(R.string.new_event_step2), style = MaterialTheme.typography.titleLarge, color = c.ink)
                     Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.new_event_quota_body), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+                    Text(stringResource(R.string.new_event_quota_body), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                     Spacer(Modifier.height(16.dp))
                     QuotaField(TicketType.VIP.name, quotaVip) { quotaVip = it }
                     QuotaField(TicketType.PISTA.name, quotaPista) { quotaPista = it }
@@ -163,63 +162,20 @@ fun NewEventScreen(
                         Text(
                             stringResource(R.string.new_event_quota_total, totalQuota),
                             style = MaterialTheme.typography.labelMedium,
-                            color = c.bone,
+                            color = c.ink,
                         )
                     }
                 }
                 else -> {
-                    Text(stringResource(R.string.new_event_step3), style = MaterialTheme.typography.titleLarge, color = c.bone)
+                    Text(stringResource(R.string.new_event_step3), style = MaterialTheme.typography.titleLarge, color = c.ink)
                     Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.new_event_csv_body), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
-                    Spacer(Modifier.height(16.dp))
-                    PortariaTextField(
-                        value = csvText,
-                        onValueChange = { csvText = it },
-                        label = stringResource(R.string.new_event_csv_hint),
-                        singleLine = false,
-                        minLines = 6,
+                    CsvPasteBlock(csvText, imported) { csvText = it }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.new_event_csv_walkin),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.ink2,
                     )
-                    Spacer(Modifier.height(14.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(1.dp, c.hairline, RectangleShape)
-                            .background(c.slate)
-                            .padding(14.dp),
-                    ) {
-                        Column {
-                            Text(
-                                stringResource(R.string.new_event_csv_preview, imported.guests.size),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = c.bone,
-                            )
-                            val byType = imported.guests.groupingBy { it.type }.eachCount()
-                            val summary = TicketType.entries
-                                .mapNotNull { type -> byType[type]?.let { "${type.name} $it" } }
-                                .joinToString(" · ")
-                            if (summary.isNotBlank()) {
-                                Spacer(Modifier.height(4.dp))
-                                Text(summary, style = MaterialTheme.typography.labelSmall, color = c.secondary)
-                            }
-                            if (imported.errors.isNotEmpty()) {
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    stringResource(
-                                        R.string.new_event_csv_errors,
-                                        imported.errors.joinToString(", "),
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = c.invalidText,
-                                )
-                            }
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                stringResource(R.string.new_event_csv_walkin),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.secondary,
-                            )
-                        }
-                    }
                 }
             }
 
@@ -296,7 +252,7 @@ fun WalkInScreen(
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val errName = stringResource(R.string.walkin_error_name)
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.bg)) {
         ScreenHeader(
             title = stringResource(R.string.walkin_title),
             subtitle = stringResource(R.string.walkin_subtitle),
@@ -314,7 +270,7 @@ fun WalkInScreen(
             FieldLabel(stringResource(R.string.detail_type))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TicketType.entries.forEach { ticketType ->
-                    CatracaChip(ticketType.name, type == ticketType.name) { type = ticketType.name }
+                    SelectChip(ticketType.name, type == ticketType.name) { type = ticketType.name }
                 }
             }
             if (error != null) {
@@ -339,7 +295,7 @@ fun WalkInScreen(
             Text(
                 stringResource(R.string.walkin_body),
                 style = MaterialTheme.typography.bodyMedium,
-                color = c.secondary,
+                color = c.ink2,
             )
         }
     }

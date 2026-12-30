@@ -42,6 +42,13 @@ object CsvImport {
         return CsvImportResult(guests = guests, errors = errors)
     }
 
+    /** Drops rows already on the list (same name and e-mail), so re-importing never duplicates a guest. */
+    fun newOnly(imported: List<ImportedGuest>, existing: List<Guest>): List<ImportedGuest> {
+        fun key(name: String, email: String) = GuestSearch.normalize(name) to email.trim().lowercase()
+        val known = existing.mapTo(mutableSetOf()) { key(it.name, it.email) }
+        return imported.filter { known.add(key(it.name, it.email)) }
+    }
+
     private fun splitLine(line: String): List<String> {
         // Separador é o que aparece fora de aspas (nome pode ter vírgula).
         var commas = 0

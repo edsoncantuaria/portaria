@@ -51,6 +51,8 @@ interface AppGateway {
         quotas: Map<TicketType, Int>,
         guests: List<ImportedGuest>,
     ): EventInfo
+    /** Adds CSV rows to the active event, skipping guests already listed. Returns how many were added. */
+    suspend fun importGuests(guests: List<ImportedGuest>): Int
     suspend fun setEventClosed(eventId: String, closed: Boolean)
 
     suspend fun scan(rawQr: String, gateId: String, operator: String): ScanResult?

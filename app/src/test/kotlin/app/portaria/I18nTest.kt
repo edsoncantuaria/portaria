@@ -21,22 +21,16 @@ class I18nTest {
     fun `all locales have same string keys`() {
         val root = projectRoot()
         val values = File(root, "app/src/main/res/values/strings.xml")
-        val en = File(root, "app/src/main/res/values-en/strings.xml")
+        val es = File(root, "app/src/main/res/values-es/strings.xml")
         val ptBr = File(root, "app/src/main/res/values-pt-rBR/strings.xml")
 
         val base = parseKeys(values)
-        val enKeys = parseKeys(en)
-        val ptKeys = parseKeys(ptBr)
-
-        val missingEn = base - enKeys
-        val missingPt = base - ptKeys
-        val extraEn = enKeys - base
-        val extraPt = ptKeys - base
-
-        assertTrue("Missing in en: $missingEn", missingEn.isEmpty())
-        assertTrue("Missing in pt-rBR: $missingPt", missingPt.isEmpty())
-        assertTrue("Extra in en: $extraEn", extraEn.isEmpty())
-        assertTrue("Extra in pt-rBR: $extraPt", extraPt.isEmpty())
+        for (translation in listOf(es, ptBr)) {
+            val keys = parseKeys(translation)
+            val name = translation.parentFile.name
+            assertTrue("Missing in $name: ${base - keys}", (base - keys).isEmpty())
+            assertTrue("Extra in $name: ${keys - base}", (keys - base).isEmpty())
+        }
     }
 
     @Test
@@ -51,6 +45,11 @@ class I18nTest {
             "HH:mm:ss",
             "HH:mm",
             "operador",
+            "en",
+            "pt",
+            "es",
+            "tabFilament",
+            "tnum",
             "GATE-A",
             "EVT-DEMO-2026",
             "portaria.db",

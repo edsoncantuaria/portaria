@@ -25,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,7 +64,7 @@ fun ReportScreen(
     val maxHourCount = byHour.values.maxOfOrNull { it.size } ?: 1
     val byGate = counters?.byGate.orEmpty()
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.bg)) {
         ScreenHeader(
             title = stringResource(R.string.report_title),
             subtitle = event?.let {
@@ -76,7 +75,7 @@ fun ReportScreen(
                 )
             },
             trailing = {
-                CatracaChip(
+                SelectChip(
                     text = stringResource(R.string.report_history),
                     selected = false,
                     onClick = onOpenHistory,
@@ -104,12 +103,12 @@ fun ReportScreen(
                         Text(
                             stringResource(R.string.report_percent, percent),
                             style = MaterialTheme.typography.headlineMedium,
-                            color = c.action,
+                            color = c.accent,
                         )
                         Text(
                             stringResource(R.string.report_still_out, (total - entered).coerceAtLeast(0)),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = c.secondary,
+                            color = c.ink2,
                         )
                     }
                 }
@@ -132,7 +131,7 @@ fun ReportScreen(
                 Spacer(Modifier.height(12.dp))
                 val byType = counters?.byType.orEmpty()
                 if (byType.isEmpty()) {
-                    Text(stringResource(R.string.report_no_guests), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+                    Text(stringResource(R.string.report_no_guests), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                 } else {
                     TicketType.entries.forEach { type ->
                         val counter = byType[type] ?: return@forEach
@@ -141,7 +140,7 @@ fun ReportScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            TicketTypeChip(text = type.name, color = c.bone)
+                            TicketTypeChip(text = type.name, color = c.ink)
                             Text(
                                 stringResource(
                                     R.string.report_type_count,
@@ -150,7 +149,7 @@ fun ReportScreen(
                                     if (counter.total > 0) counter.entered * 100 / counter.total else 0,
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = c.bone,
+                                color = c.ink,
                             )
                         }
                         Spacer(Modifier.height(6.dp))
@@ -175,13 +174,13 @@ fun ReportScreen(
                         Text(
                             stringResource(R.string.report_peak, peakHour),
                             style = MaterialTheme.typography.labelMedium,
-                            color = c.action,
+                            color = c.accent,
                         )
                     }
                 }
                 Spacer(Modifier.height(16.dp))
                 if (byHour.isEmpty()) {
-                    Text(stringResource(R.string.report_curve_empty), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+                    Text(stringResource(R.string.report_curve_empty), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                 } else {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(130.dp),
@@ -197,20 +196,20 @@ fun ReportScreen(
                                 Text(
                                     list.size.toString(),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = c.bone,
+                                    color = c.ink,
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Box(
                                     Modifier
                                         .fillMaxWidth()
                                         .height((14 + 72f * list.size / maxHourCount).dp)
-                                        .background(if (hour == peakHour) c.action else c.bone)
+                                        .background(if (hour == peakHour) c.accent else c.ink)
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     stringResource(R.string.report_hour, hour),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = c.secondary,
+                                    color = c.ink2,
                                 )
                             }
                         }
@@ -224,21 +223,21 @@ fun ReportScreen(
                 SectionLabel(stringResource(R.string.report_by_gate))
                 Spacer(Modifier.height(12.dp))
                 if (byGate.isEmpty()) {
-                    Text(stringResource(R.string.report_curve_empty), style = MaterialTheme.typography.bodyMedium, color = c.secondary)
+                    Text(stringResource(R.string.report_curve_empty), style = MaterialTheme.typography.bodyMedium, color = c.ink2)
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         byGate.entries.sortedBy { it.key }.forEach { (gate, count) ->
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .border(1.dp, c.hairline, RectangleShape)
+                                    .border(1.dp, c.line, MaterialTheme.shapes.small)
                                     .padding(14.dp),
                             ) {
                                 SectionLabel(gateLabel(gate))
                                 Text(
                                     count.toString(),
                                     style = MaterialTheme.typography.headlineLarge,
-                                    color = c.bone,
+                                    color = c.ink,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -248,7 +247,7 @@ fun ReportScreen(
                                         if (entered > 0) count * 100f / entered else 0f,
                                     ),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = c.secondary,
+                                    color = c.ink2,
                                 )
                             }
                         }
@@ -289,16 +288,16 @@ fun ReportScreen(
     if (confirmClose) {
         AlertDialog(
             onDismissRequest = { confirmClose = false },
-            containerColor = c.slate,
-            shape = RectangleShape,
+            containerColor = c.surface,
+            shape = MaterialTheme.shapes.small,
             title = {
-                Text(stringResource(R.string.report_close_title), style = MaterialTheme.typography.titleLarge, color = c.bone)
+                Text(stringResource(R.string.report_close_title), style = MaterialTheme.typography.titleLarge, color = c.ink)
             },
             text = {
                 Text(
                     stringResource(R.string.report_close_body, entered, total),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = c.secondary,
+                    color = c.ink2,
                 )
             },
             confirmButton = {
@@ -306,12 +305,12 @@ fun ReportScreen(
                     confirmClose = false
                     onCloseEvent()
                 }) {
-                    Text(stringResource(R.string.report_close_confirm).uppercase(), color = c.action)
+                    Text(stringResource(R.string.report_close_confirm).uppercase(), color = c.accent)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmClose = false }) {
-                    Text(stringResource(R.string.manual_cancel).uppercase(), color = c.secondary)
+                    Text(stringResource(R.string.manual_cancel).uppercase(), color = c.ink2)
                 }
             },
         )
@@ -324,8 +323,7 @@ private fun ReportCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, c.hairline, RectangleShape)
-            .background(c.slate)
+            .panel(c.line, c.surface)
             .padding(16.dp),
     ) {
         content()

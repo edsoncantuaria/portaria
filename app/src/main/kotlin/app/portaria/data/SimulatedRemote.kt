@@ -80,7 +80,7 @@ class SimulatedRemote(
 
     companion object {
         const val EVENT_ID = "EVT-DEMO-2026"
-        const val EVENT_NAME = "Noite de Gala — Encontro Demo Portaria 2026"
+        const val EVENT_NAME = "Gala Night — Barix Demo 2026"
         const val EVENT_VENUE = "Espaço Aurora"
         const val DEMO_PIN = "2468"
         const val DEMO_SUPERVISOR_PIN = "1357"

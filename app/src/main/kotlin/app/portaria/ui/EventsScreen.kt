@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,7 +48,7 @@ fun EventsScreen(
     val openOthers = others.filter { !it.closed }
     val closed = others.filter { it.closed }
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.bg)) {
         ScreenHeader(
             title = stringResource(R.string.events_title),
             subtitle = stringResource(R.string.events_subtitle, gateLabel(gateId), operatorName),
@@ -69,15 +68,16 @@ fun EventsScreen(
                 Text(
                     stringResource(R.string.events_active_section).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = c.action,
+                    color = c.accent,
                 )
-                CatracaChip(text = stringResource(R.string.events_new), selected = false, onClick = onNewEvent)
+                SelectChip(text = stringResource(R.string.events_new), selected = false, onClick = onNewEvent)
             }
             Spacer(Modifier.height(12.dp))
             if (active == null) {
                 EmptyBlock(
                     title = stringResource(R.string.events_empty_title),
                     body = stringResource(R.string.events_empty_body),
+                    actions = listOf(EmptyAction(stringResource(R.string.events_new), onNewEvent)),
                 )
             } else {
                 ActiveEventCard(
@@ -124,8 +124,7 @@ private fun ActiveEventCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(2.dp, c.action, RectangleShape)
-            .background(c.slate)
+            .panel(c.accent, c.surface)
             .padding(16.dp),
     ) {
         Row(
@@ -135,12 +134,12 @@ private fun ActiveEventCard(
         ) {
             StateStamp(
                 text = stringResource(if (event.closed) R.string.events_closed_badge else R.string.events_active_badge),
-                color = c.bone,
+                color = c.ink,
             )
-            Text(event.eventId, style = MaterialTheme.typography.labelSmall, color = c.secondary)
+            Text(event.eventId, style = MaterialTheme.typography.labelSmall, color = c.ink2)
         }
         Spacer(Modifier.height(12.dp))
-        Text(event.name, style = MaterialTheme.typography.titleLarge, color = c.bone, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(event.name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(
@@ -149,7 +148,7 @@ private fun ActiveEventCard(
                 event.venue,
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = c.secondary,
+            color = c.ink2,
         )
         Spacer(Modifier.height(16.dp))
         Row(
@@ -165,7 +164,7 @@ private fun ActiveEventCard(
                 .filter { event.quotaFor(it) > 0 }
                 .joinToString(" · ") { "${it.name} ${event.quotaFor(it)}" }
             if (quotas.isNotBlank()) {
-                Text(quotas, style = MaterialTheme.typography.labelSmall, color = c.secondary)
+                Text(quotas, style = MaterialTheme.typography.labelSmall, color = c.ink2)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -192,8 +191,7 @@ private fun EventRow(event: EventInfo, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, c.hairline, RectangleShape)
-            .background(c.slate)
+            .panel(c.line, c.surface)
             .clickable(onClick = onClick)
             .padding(16.dp),
     ) {
@@ -204,12 +202,12 @@ private fun EventRow(event: EventInfo, onClick: () -> Unit) {
         ) {
             StateStamp(
                 text = stringResource(if (event.closed) R.string.events_closed_badge else R.string.events_open_badge),
-                color = c.secondary,
+                color = c.ink2,
             )
-            Text(event.eventId, style = MaterialTheme.typography.labelSmall, color = c.secondary)
+            Text(event.eventId, style = MaterialTheme.typography.labelSmall, color = c.ink2)
         }
         Spacer(Modifier.height(10.dp))
-        Text(event.name, style = MaterialTheme.typography.titleMedium, color = c.bone, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(event.name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(
@@ -218,13 +216,13 @@ private fun EventRow(event: EventInfo, onClick: () -> Unit) {
                 event.venue,
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = c.secondary,
+            color = c.ink2,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(if (event.closed) R.string.events_open_report_arrow else R.string.events_open_scanner_arrow),
             style = MaterialTheme.typography.labelMedium,
-            color = c.action,
+            color = c.accent,
         )
     }
 }

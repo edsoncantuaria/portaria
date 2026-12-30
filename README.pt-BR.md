@@ -1,12 +1,12 @@
-# Portaria
+# Barix
 
 [English](README.md) · **[Português](README.pt-BR.md)** · [Español](README.es.md)
 
-<p align="center"><img src="docs/assets/preview.gif" width="280" alt="Portaria: telas de resultado de leitura para ingresso válido, já usado e inválido"></p>
+<p align="center"><img src="docs/assets/preview.gif" width="280" alt="Barix: telas de resultado de leitura para ingresso válido, já usado e inválido"></p>
 
 Aplicativo Android nativo (Kotlin + Jetpack Compose) para controle de entrada em eventos. A portaria lê o QR do ingresso e o app decide na hora, mesmo sem internet, se a entrada é válida, já usada ou inválida. As leituras ficam em fila local e podem ser sincronizadas quando a rede voltar.
 
-Estado: MVP de demonstração com a UI/UX "Catraca". Não é produto pronto para evento real.
+Estado: MVP de demonstração. Não é produto pronto para evento real. Barix é o nome do produto; o repositório e o pacote Android mantêm os identificadores `portaria` / `app.portaria`.
 
 ## O que funciona
 
@@ -16,11 +16,13 @@ Estado: MVP de demonstração com a UI/UX "Catraca". Não é produto pronto para
 - Fila local (Room) de eventos imutáveis para sincronização idempotente.
 - Resolução de conflito offline entre duas portarias: menor timestamp vence; desempate por id da portaria; a leitura perdedora vira `DUPLICATE_LATE` (preservada em auditoria).
 - Lista do dia com busca sem acento/caixa (nome, e-mail e código), filtros por estado/tipo, check-in manual com motivo, desfazer entrada com PIN de supervisor, walk-in na porta, contadores e exportação CSV.
-- Interface "Catraca": grafite noturno (`#121216`) com amarelo-sinal (`#FFC800`) como única cor de ação (verde/âmbar/vermelho só veredito), zebra 45° só no offline, contador odômetro, fita de recentes, carimbo de veredito que fecha sozinho em 2,5s, Modo Expresso (flash compacto no válido), lanterna, som/vibração por veredito, tab bar inferior (Escanear · Lista · Relatório · Ajustes), tema claro opcional, redução de movimento. Saira, Saira Condensed e Spline Sans Mono embutidas, 100% offline.
+- Interface: grafite industrial (`#0B0E13`) com azul-sinal (`#0EA5E9`) no tema escuro e cerúleo profundo (`#0369A1`) no claro; verde/âmbar/vermelho só em veredito, sempre com palavra e ícone. Topo com evento ativo, lotação e selo de sync; quatro abas (Ler · Lista · Relatório · Ajustes); Ajustes divididos em Operação, Evento e CSV e Sync; Modo Expresso, lanterna, som/vibração por veredito, redução de movimento. Saira, Saira Condensed e Spline Sans Mono embutidas, 100% offline.
 - Eventos: evento ativo com ocupação, encerrados e criação em 3 passos (dados, cotas por tipo, importação CSV de convidados) salva no aparelho; fechar/reabrir evento; relatório com ocupação por tipo, curva por hora, Portaria A × B, CSV de convidados e de auditoria; linha do tempo com auditoria de conflitos (`DUPLICATE_LATE`).
 - Login com teclado numérico próprio e escolha Portaria A/B; PIN da equipe trocável nos Ajustes e restaurável pelo supervisor.
 - Fonte remota simulada no app (latência/falha injetáveis) e servidor de demonstração opcional em `tools/`.
-- Strings pt-BR e en.
+- Inglês (padrão), português (Brasil) e espanhol, trocados nos Ajustes.
+- Os CSVs exportados levam cabeçalho do emissor (evento, portaria, horário) e um código de integridade `BX-XXXX-XXXX`.
+- Importação CSV de convidados no evento ativo (duplicados por nome e e-mail são ignorados).
 
 ## O que não é
 
@@ -56,7 +58,7 @@ Saída esperada:
 
 ```text
 Generated 240 tickets
-Event: Encontro Demo Portaria 2026 (EVT-DEMO-2026)
+Event: Gala Night — Barix Demo 2026 (EVT-DEMO-2026)
 Output: tools/out
 Files: demo-event.json (gitignored, contains demo key), demo-event-public.json, tickets.html
 Demo PIN: 2468
@@ -107,6 +109,16 @@ O servidor escuta na porta `8787` por padrão (alterável por `PORT`) e expõe `
 | Check-in manual e desfazer exigem motivo; desfazer exige o PIN do supervisor; toda ação é auditada | `domain/src/test/.../DomainRulesTest.kt` |
 | A busca ignora acento e caixa | `domain/src/test/.../DomainRulesTest.kt` |
 | As cores mantêm contraste WCAG AA | `app/src/test/.../ContrastTest.kt` |
+
+## Conferindo uma exportação
+
+O código são os 8 primeiros dígitos hexadecimais do SHA-256 do arquivo sem a própria linha:
+
+```bash
+grep -v '^# integrity,' convidados.csv | sha256sum | cut -c1-8
+```
+
+Compare (sem diferenciar maiúsculas e ignorando o `BX-` e o hífen) com a linha `# integrity`. Detecta edição; não é assinatura, pois qualquer pessoa pode recalcular.
 
 ## Testes
 
@@ -166,10 +178,10 @@ systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 ./gradlew --no-dae
 - [docs/decisions.md](docs/decisions.md) — decisões e referências
 - [docs/revisao.md](docs/revisao.md) — relatório de verificação e medições
 - [docs/progresso.md](docs/progresso.md) — registro de progresso e caminhos das capturas
-- [design/design-system.md](design/design-system.md) — sistema visual "Catraca"
+- [design/design-system.md](design/design-system.md) — sistema visual do Barix
 - [CHANGELOG.md](CHANGELOG.md) · [LEGAL.md](LEGAL.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - [site/index.html](site/index.html) — página estática de vitrine
 
 ## Licença
 
-[MIT](LICENSE) © Portaria contributors
+[MIT](LICENSE) © Barix contributors

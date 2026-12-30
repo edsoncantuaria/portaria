@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,7 +40,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -164,7 +164,7 @@ private fun ScanScreenContent(
     var torchAvailable by remember { mutableStateOf(false) }
     var cameraError by rememberSaveable { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Box(modifier = Modifier.fillMaxSize().background(c.bg)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -179,33 +179,26 @@ private fun ScanScreenContent(
                 )
             }
             // Odômetro + faltam + por tipo
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Odometer(entered = entered, total = total)
-                Column(horizontalAlignment = Alignment.End) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Odometer(entered = entered, total = total)
                     Text(
                         stringResource(R.string.scan_remaining, (total - entered).coerceAtLeast(0)),
                         style = MaterialTheme.typography.titleMedium,
-                        color = c.bone,
+                        color = c.ink,
                         maxLines = 1,
                     )
-                    val byType = counters?.byType.orEmpty()
-                    val summary = listOf(TicketType.VIP, TicketType.PISTA, TicketType.STAFF, TicketType.MEIA)
-                        .mapNotNull { type -> byType[type]?.let { "${type.name} ${it.entered}/${it.total}" } }
-                        .joinToString(" · ")
-                    if (summary.isNotBlank()) {
-                        Text(
-                            summary,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.secondary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                        )
-                    }
+                }
+                val byType = counters?.byType.orEmpty()
+                val summary = listOf(TicketType.VIP, TicketType.PISTA, TicketType.STAFF, TicketType.MEIA)
+                    .mapNotNull { type -> byType[type]?.let { "${type.name} ${it.entered}/${it.total}" } }
+                    .joinToString(" · ")
+                if (summary.isNotBlank()) {
+                    Text(summary, style = MaterialTheme.typography.labelSmall, color = c.ink2)
                 }
             }
 
@@ -214,14 +207,13 @@ private fun ScanScreenContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .border(1.dp, c.warning, RectangleShape)
-                        .background(c.slate)
+                        .panel(c.accentDeep, c.accentSoft)
                         .padding(14.dp),
                 ) {
                     Text(
                         stringResource(R.string.scan_event_closed),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = c.bone,
+                        color = c.ink,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -233,7 +225,7 @@ private fun ScanScreenContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    modifier = Modifier.border(1.dp, c.hairline, RectangleShape),
+                    modifier = Modifier.border(1.dp, c.line, MaterialTheme.shapes.small),
                 ) {
                     ModeSegment(
                         text = stringResource(R.string.scan_mode_standard),
@@ -254,13 +246,13 @@ private fun ScanScreenContent(
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .border(1.dp, if (torchOn) c.action else c.hairline, RectangleShape)
-                        .background(if (torchOn) c.slate else c.asphalt)
+                        .border(1.dp, if (torchOn) c.accent else c.line, MaterialTheme.shapes.small)
+                        .background(if (torchOn) c.surface else c.bg)
                         .clickable(enabled = torchAvailable && hasCameraPermission) { torchOn = !torchOn }
                         .semantics { contentDescription = flashCd; role = Role.Button },
                     contentAlignment = Alignment.Center,
                 ) {
-                    IconFlash(color = if (torchOn) c.action else c.bone)
+                    IconFlash(color = if (torchOn) c.accent else c.ink)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -270,7 +262,7 @@ private fun ScanScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(300.dp)
-                    .background(c.slate),
+                    .background(c.recess),
                 contentAlignment = Alignment.Center,
             ) {
                 when {
@@ -278,7 +270,7 @@ private fun ScanScreenContent(
                         Text(
                             stringResource(R.string.scan_event_closed_short).uppercase(),
                             style = MaterialTheme.typography.headlineMedium,
-                            color = c.secondary,
+                            color = c.ink2,
                         )
                     }
                     hasCameraPermission && !cameraError -> {
@@ -308,7 +300,7 @@ private fun ScanScreenContent(
                 Text(
                     stringResource(R.string.scan_manual_code).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = c.secondary,
+                    color = c.ink2,
                     modifier = Modifier
                         .clickable { showManual = !showManual }
                         .padding(8.dp)
@@ -342,7 +334,8 @@ private fun ScanScreenContent(
                 Text(
                     stringResource(R.string.scan_recent_history).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = c.action,
+                    color = c.accent,
+                    maxLines = 1,
                     modifier = Modifier
                         .clickable(onClick = onOpenHistory)
                         .padding(8.dp)
@@ -353,13 +346,13 @@ private fun ScanScreenContent(
                 Text(
                     stringResource(R.string.scan_recent_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = c.secondary,
+                    color = c.ink2,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             } else {
                 recent.take(4).forEach { entry ->
                     RecentRow(entry)
-                    HorizontalDivider(color = c.hairline, modifier = Modifier.padding(horizontal = 16.dp))
+                    HorizontalDivider(color = c.line, modifier = Modifier.padding(horizontal = 16.dp))
                 }
             }
 
@@ -390,7 +383,7 @@ private fun ModeSegment(text: String, selected: Boolean, onClick: () -> Unit) {
     val c = PortariaTheme.colors
     Box(
         modifier = Modifier
-            .background(if (selected) c.slate else c.asphalt)
+            .background(if (selected) c.surface else c.bg)
             .clickable(onClick = onClick)
             .semantics { role = Role.Button }
             .padding(horizontal = 14.dp, vertical = 12.dp)
@@ -400,7 +393,7 @@ private fun ModeSegment(text: String, selected: Boolean, onClick: () -> Unit) {
         Text(
             text.uppercase(),
             style = MaterialTheme.typography.labelMedium,
-            color = if (selected) c.bone else c.secondary,
+            color = if (selected) c.ink else c.ink2,
             maxLines = 1,
         )
     }
@@ -431,44 +424,44 @@ private fun RecentRow(entry: RecentEntry) {
         Text(
             formatTimeHm(entry.timestamp),
             style = MaterialTheme.typography.labelMedium,
-            color = c.secondary,
+            color = c.ink2,
             maxLines = 1,
         )
         Spacer(Modifier.width(12.dp))
         Text(
             entry.guestName,
             style = MaterialTheme.typography.bodyLarge,
-            color = c.bone,
+            color = c.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(vertical = 12.dp),
         )
         if (entry.ticketType != null) {
-            TicketTypeChip(text = entry.ticketType.name, color = c.secondary)
+            TicketTypeChip(text = entry.ticketType.name, color = c.ink2)
             Spacer(Modifier.width(8.dp))
         }
-        StateStamp(text = stamp, color = stripe)
+        StateStamp(text = stamp, color = stripe, verdict = entry.outcome)
     }
 }
 
 @Composable
 private fun ScanFrame(modifier: Modifier = Modifier) {
     val c = PortariaTheme.colors
-    val reduced = rememberReducedMotion()
+    val reduced = rememberStillMotion()
     val cd = stringResource(R.string.cd_scan_frame)
     Box(modifier = modifier.semantics { contentDescription = cd }) {
         val corner = 34.dp
         val stroke = 4.dp
         val inset = 36.dp
-        Box(Modifier.align(Alignment.TopStart).padding(start = inset, top = 28.dp).size(corner, stroke).background(c.bone))
-        Box(Modifier.align(Alignment.TopStart).padding(start = inset, top = 28.dp).size(stroke, corner).background(c.bone))
-        Box(Modifier.align(Alignment.TopEnd).padding(end = inset, top = 28.dp).size(corner, stroke).background(c.bone))
-        Box(Modifier.align(Alignment.TopEnd).padding(end = inset, top = 28.dp).size(stroke, corner).background(c.bone))
-        Box(Modifier.align(Alignment.BottomStart).padding(start = inset, bottom = 28.dp).size(corner, stroke).background(c.bone))
-        Box(Modifier.align(Alignment.BottomStart).padding(start = inset, bottom = 28.dp).size(stroke, corner).background(c.bone))
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = inset, bottom = 28.dp).size(corner, stroke).background(c.bone))
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = inset, bottom = 28.dp).size(stroke, corner).background(c.bone))
-        // Linha de leitura amarela varrendo o retículo.
+        Box(Modifier.align(Alignment.TopStart).padding(start = inset, top = 28.dp).size(corner, stroke).background(Color.White))
+        Box(Modifier.align(Alignment.TopStart).padding(start = inset, top = 28.dp).size(stroke, corner).background(Color.White))
+        Box(Modifier.align(Alignment.TopEnd).padding(end = inset, top = 28.dp).size(corner, stroke).background(Color.White))
+        Box(Modifier.align(Alignment.TopEnd).padding(end = inset, top = 28.dp).size(stroke, corner).background(Color.White))
+        Box(Modifier.align(Alignment.BottomStart).padding(start = inset, bottom = 28.dp).size(corner, stroke).background(Color.White))
+        Box(Modifier.align(Alignment.BottomStart).padding(start = inset, bottom = 28.dp).size(stroke, corner).background(Color.White))
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = inset, bottom = 28.dp).size(corner, stroke).background(Color.White))
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = inset, bottom = 28.dp).size(stroke, corner).background(Color.White))
+        // Feixe de leitura varrendo o retículo.
         val transition = rememberInfiniteTransition(label = "SCANLINE")
         val fraction by transition.animateFloat(
             initialValue = 0f,
@@ -479,14 +472,14 @@ private fun ScanFrame(modifier: Modifier = Modifier) {
             ),
             label = "SCANLINE-FRACTION",
         )
-        val lineOffset = if (reduced) 120.dp else (36 + fraction * 200).dp
-        Box(
+                Box(
             Modifier
                 .align(Alignment.TopStart)
-                .offset(x = inset, y = lineOffset)
+                .padding(start = inset)
+                .graphicsLayer { translationY = (if (reduced) 120.dp else (36 + fraction * 200).dp).toPx() }
                 .fillMaxWidth(0.78f)
                 .height(2.dp)
-                .background(c.action)
+                .background(c.accent)
         )
     }
 }
@@ -498,9 +491,9 @@ private fun CameraPermissionBlock(onRequest: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(stringResource(R.string.scan_camera_permission_title), style = MaterialTheme.typography.headlineMedium, color = c.bone)
+        Text(stringResource(R.string.scan_camera_permission_title), style = MaterialTheme.typography.headlineMedium, color = c.ink)
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.scan_camera_permission_body), style = MaterialTheme.typography.bodyLarge, color = c.secondary)
+        Text(stringResource(R.string.scan_camera_permission_body), style = MaterialTheme.typography.bodyLarge, color = c.ink2)
         Spacer(Modifier.height(20.dp))
         PrimaryButton(text = stringResource(R.string.scan_camera_permission_button), onClick = onRequest)
     }
@@ -513,9 +506,9 @@ private fun CameraErrorBlock(onRetry: () -> Unit) {
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(stringResource(R.string.scan_camera_error_title), style = MaterialTheme.typography.headlineMedium, color = c.bone)
+        Text(stringResource(R.string.scan_camera_error_title), style = MaterialTheme.typography.headlineMedium, color = c.ink)
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.scan_camera_error_body), style = MaterialTheme.typography.bodyLarge, color = c.secondary)
+        Text(stringResource(R.string.scan_camera_error_body), style = MaterialTheme.typography.bodyLarge, color = c.ink2)
         Spacer(Modifier.height(20.dp))
         PrimaryButton(text = stringResource(R.string.scan_camera_error_retry), onClick = onRetry)
     }

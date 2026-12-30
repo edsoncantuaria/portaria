@@ -25,7 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -41,7 +41,7 @@ import app.portaria.ui.theme.PortariaTheme
 
 /**
  * Carimbo de veredito: bate na tela (scale 1,06 → 1), palavra gigante,
- * fecha sozinho em 2,5s (barra amarela) ou no toque / botão de próximo.
+ * fecha sozinho em 2,5s (barra de progresso) ou no toque / botão de próximo.
  */
 @Composable
 fun ResultOverlay(
@@ -54,11 +54,11 @@ fun ResultOverlay(
 ) {
     val c = PortariaTheme.colors
     val context = LocalContext.current
-    val reduced = rememberReducedMotion()
+    val reduced = rememberStillMotion()
     val (labelRes, color, iconColor) = when (decision.outcome) {
         ReadOutcome.VALID -> Triple(R.string.result_valid, c.valid, c.validOnFilled)
-        ReadOutcome.ALREADY_USED -> Triple(R.string.result_already_used, c.warning, c.asphalt)
-        ReadOutcome.INVALID -> Triple(R.string.result_invalid, c.invalid, c.asphalt)
+        ReadOutcome.ALREADY_USED -> Triple(R.string.result_already_used, c.warning, c.bg)
+        ReadOutcome.INVALID -> Triple(R.string.result_invalid, c.invalid, c.bg)
     }
     val reasonText = when (decision.reason) {
         ValidationReason.FORMATO_INVALIDO -> stringResource(R.string.result_reason_format)
@@ -77,7 +77,7 @@ fun ResultOverlay(
 
     val stampScale = remember(decision) { Animatable(if (reduced) 1f else 1.06f) }
     LaunchedEffect(decision) {
-        if (!reduced) stampScale.animateTo(1f, tween(180))
+        if (!reduced) stampScale.animateTo(1f, tween(MOTION_MS))
     }
     val progress = remember(decision) { Animatable(1f) }
     LaunchedEffect(decision) {
@@ -102,11 +102,11 @@ fun ResultOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(c.asphalt)
+            .background(c.bg)
             .clickable(onClick = onDismiss)
             .semantics { contentDescription = a11y },
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().enterTransition(decision)) {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -148,17 +148,14 @@ fun ResultOverlay(
                         StatusHeadline(text = stringResource(labelRes), color = iconColor)
                     }
                 }
-                if (!online) {
-                    ZebraStripe()
-                }
                 Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (ticketTypeName.isNotBlank()) {
-                            TicketTypeChip(text = ticketTypeName, color = c.bone)
+                            TicketTypeChip(text = ticketTypeName, color = c.ink)
                             Spacer(Modifier.width(10.dp))
                         }
                         if (ticketId.isNotBlank()) {
-                            Text(ticketId, style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                            Text(ticketId, style = MaterialTheme.typography.labelMedium, color = c.ink2)
                         }
                     }
                     if (guestName.isNotBlank()) {
@@ -166,7 +163,7 @@ fun ResultOverlay(
                         Text(
                             guestName,
                             style = MaterialTheme.typography.headlineMedium,
-                            color = c.bone,
+                            color = c.ink,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -191,11 +188,10 @@ fun ResultOverlay(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, c.hairline, RectangleShape)
-                            .background(c.slate)
+                            .panel(c.line, c.surface)
                             .padding(14.dp),
                     ) {
-                        Text(detail, style = MaterialTheme.typography.bodyLarge, color = c.bone)
+                        Text(detail, style = MaterialTheme.typography.bodyLarge, color = c.ink)
                     }
                 }
             }
@@ -206,12 +202,16 @@ fun ResultOverlay(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth().height(4.dp).background(c.hairline)) {
+                Box(Modifier.fillMaxWidth().height(4.dp).background(c.line)) {
                     Box(
                         Modifier
-                            .fillMaxWidth(progress.value.coerceIn(0f, 1f))
+                            .fillMaxWidth()
                             .height(4.dp)
-                            .background(c.action)
+                            .graphicsLayer {
+                                scaleX = progress.value.coerceIn(0f, 1f)
+                                transformOrigin = TransformOrigin(0f, 0.5f)
+                            }
+                            .background(c.accent)
                     )
                 }
             }

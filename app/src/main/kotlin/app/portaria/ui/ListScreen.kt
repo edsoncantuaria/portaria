@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.portaria.R
 import app.portaria.domain.GuestSearch
+import app.portaria.domain.ReadOutcome
 import app.portaria.domain.TicketType
 import app.portaria.ui.theme.PortariaTheme
 import java.time.Instant
@@ -46,6 +47,7 @@ fun ListScreen(
     gateId: String = "GATE-A",
     enteredCount: Int = items.count { it.entered },
     onWalkIn: () -> Unit = {},
+    onImportCsv: () -> Unit = {},
     showBack: Boolean = false,
 ) {
     val c = PortariaTheme.colors
@@ -67,7 +69,7 @@ fun ListScreen(
         matchesQuery && matchesFilter && matchesType
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(c.asphalt)) {
+    Column(modifier = Modifier.fillMaxSize().background(c.bg)) {
         ScreenHeader(
             title = stringResource(R.string.list_title),
             subtitle = stringResource(
@@ -79,7 +81,7 @@ fun ListScreen(
             ),
             onBack = if (showBack) onBack else null,
             trailing = {
-                CatracaChip(text = stringResource(R.string.list_walk_in), selected = false, onClick = onWalkIn)
+                SelectChip(text = stringResource(R.string.list_walk_in), selected = false, onClick = onWalkIn)
             },
         )
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -93,11 +95,11 @@ fun ListScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CatracaChip(stringResource(R.string.list_filter_all), filter == "ALL") { filter = "ALL" }
-                CatracaChip(stringResource(R.string.list_filter_entered), filter == "ENTERED") { filter = "ENTERED" }
-                CatracaChip(stringResource(R.string.list_filter_absent), filter == "ABSENT") { filter = "ABSENT" }
-                CatracaChip(stringResource(R.string.list_filter_duplicate), filter == "DUPLICATE") { filter = "DUPLICATE" }
-                CatracaChip(stringResource(R.string.list_filter_canceled), filter == "CANCELED") { filter = "CANCELED" }
+                SelectChip(stringResource(R.string.list_filter_all), filter == "ALL") { filter = "ALL" }
+                SelectChip(stringResource(R.string.list_filter_entered), filter == "ENTERED") { filter = "ENTERED" }
+                SelectChip(stringResource(R.string.list_filter_absent), filter == "ABSENT") { filter = "ABSENT" }
+                SelectChip(stringResource(R.string.list_filter_duplicate), filter == "DUPLICATE") { filter = "DUPLICATE" }
+                SelectChip(stringResource(R.string.list_filter_canceled), filter == "CANCELED") { filter = "CANCELED" }
             }
             Spacer(Modifier.height(8.dp))
             Row(
@@ -106,9 +108,9 @@ fun ListScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionLabel(stringResource(R.string.list_filter_type))
-                CatracaChip(stringResource(R.string.list_filter_all), typeFilter == "ALL") { typeFilter = "ALL" }
+                SelectChip(stringResource(R.string.list_filter_all), typeFilter == "ALL") { typeFilter = "ALL" }
                 presentTypes.forEach { type ->
-                    CatracaChip(type.name, typeFilter == type.name) { typeFilter = type.name }
+                    SelectChip(type.name, typeFilter == type.name) { typeFilter = type.name }
                 }
             }
         }
@@ -117,6 +119,10 @@ fun ListScreen(
             EmptyBlock(
                 title = stringResource(R.string.list_empty_title),
                 body = stringResource(R.string.list_empty_body),
+                actions = listOf(
+                    EmptyAction(stringResource(R.string.list_walk_in_cta), onWalkIn),
+                    EmptyAction(stringResource(R.string.import_csv_cta), onImportCsv),
+                ),
             )
         } else if (filtered.isEmpty()) {
             EmptyBlock(
@@ -127,20 +133,10 @@ fun ListScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(filtered, key = { it.guest.ticketId }) { item ->
                     GuestRow(item = item, onClick = { onOpen(item.guest.ticketId) })
-                    HorizontalDivider(color = c.hairline, modifier = Modifier.padding(start = 16.dp))
+                    HorizontalDivider(color = c.line, modifier = Modifier.padding(start = 16.dp))
                 }
             }
         }
-    }
-}
-
-@Composable
-fun EmptyBlock(title: String, body: String) {
-    val c = PortariaTheme.colors
-    Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = c.bone)
-        Spacer(Modifier.height(8.dp))
-        Text(body, style = MaterialTheme.typography.bodyLarge, color = c.secondary)
     }
 }
 
@@ -151,7 +147,7 @@ private fun GuestRow(item: GuestListItem, onClick: () -> Unit) {
         item.guest.canceled -> c.invalid
         item.duplicateLate -> c.warning
         item.entered -> c.valid
-        else -> c.hairline
+        else -> c.line
     }
     val stateLabel = when {
         item.guest.canceled -> stringResource(R.string.list_state_canceled)
@@ -163,7 +159,7 @@ private fun GuestRow(item: GuestListItem, onClick: () -> Unit) {
         item.guest.canceled -> c.invalidText
         item.duplicateLate -> c.warning
         item.entered -> c.valid
-        else -> c.secondary
+        else -> c.ink2
     }
     val entryTime = item.lastEntryTime?.let { raw ->
         try {
@@ -191,13 +187,22 @@ private fun GuestRow(item: GuestListItem, onClick: () -> Unit) {
         Box(Modifier.width(4.dp).fillMaxHeight().background(stripe))
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f).padding(vertical = 10.dp)) {
-            Text(item.guest.name, style = MaterialTheme.typography.titleMedium, color = c.bone, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(meta, style = MaterialTheme.typography.labelSmall, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.guest.name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(meta, style = MaterialTheme.typography.labelSmall, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            TicketTypeChip(text = item.guest.type.name, color = c.bone)
-            StateStamp(text = stateLabel, color = stateColor)
+            TicketTypeChip(text = item.guest.type.name, color = c.ink)
+            StateStamp(
+                text = stateLabel,
+                color = stateColor,
+                verdict = when {
+                    item.guest.canceled -> ReadOutcome.INVALID
+                    item.duplicateLate -> ReadOutcome.ALREADY_USED
+                    item.entered -> ReadOutcome.VALID
+                    else -> null
+                },
+            )
         }
     }
 }

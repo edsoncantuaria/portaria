@@ -19,12 +19,12 @@ data class SessionSettings(
     val soundEnabled: Boolean = true,
     val vibrationEnabled: Boolean = true,
     val largeFont: Boolean = false,
-    val language: String = "pt",
+    val language: String = "en",
     val supervisorPin: String = "1357",
     val lastSyncEpochMs: Long = 0L,
     val lastSyncError: String? = null,
     val clockSkewMinutes: Long = 0L,
-    // Catraca: tema escuro é o padrão da entrada noturna; claro é opcional.
+    // Tema escuro é o padrão da entrada noturna; claro é opcional.
     val darkTheme: Boolean = true,
     // Modo Expresso: válido libera com flash compacto, sem carimbo cheio.
     val expressMode: Boolean = false,
@@ -60,7 +60,7 @@ class SettingsStore(private val context: Context) {
             soundEnabled = p[Keys.SOUND] ?: true,
             vibrationEnabled = p[Keys.VIBRATION] ?: true,
             largeFont = p[Keys.LARGE_FONT] ?: false,
-            language = p[Keys.LANGUAGE] ?: "pt",
+            language = p[Keys.LANGUAGE] ?: "en",
             supervisorPin = p[Keys.SUPERVISOR_PIN] ?: "1357",
             lastSyncEpochMs = p[Keys.LAST_SYNC] ?: 0L,
             lastSyncError = p[Keys.LAST_SYNC_ERROR],

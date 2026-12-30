@@ -106,6 +106,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`Portaria demo server on http://localhost:${port}`);
+  console.log(`Barix demo server on http://localhost:${port}`);
   console.log('Endpoints: GET /health, GET /event, POST /sync');
 });
